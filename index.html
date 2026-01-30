@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Income BD</title>
+    
+    <!-- গুগল ফন্টস -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- রিমিক্স আইকন -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-green: #10B981;
+            --dark-green: #059669;
+            --gold: #F59E0B;
+            --bg-light: #F3F4F6;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --white: #FFFFFF;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --danger: #EF4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* ==================== অ্যানিমেশন ডিফিনেশন ==================== */
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floating {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, 20px); }
+            100% { transform: translate(0, -0px); }
+        }
+
+        @keyframes floatingReverse {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, -20px); }
+            100% { transform: translate(0, -0px); }
+        }
+
+        @keyframes pulse-gold {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(245, 158, 11, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ==================== স্টাইলিং ==================== */
+
+        button, a {
+            cursor: pointer;
+            font-family: inherit;
+            text-decoration: none;
+        }
+
+        /* Custom Toast Notification */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        .toast {
+            background: var(--white);
+            color: var(--text-dark);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 5px solid var(--primary-green);
+            animation: fadeInUp 0.3s ease-out forwards;
+            min-width: 300px;
+        }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.info { border-left-color: var(--gold); }
+
+        header {
+            background: var(--white);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--dark-green);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo i { color: var(--gold); }
+
+        .nav-btn {
+            background-color: transparent;
+            color: var(--text-dark);
+            border: 1px solid var(--primary-green);
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-btn:hover {
+            background-color: #ecfdf5;
+            transform: translateY(-2px);
+        }
+
+        /* হিরো সেকশন */
+        .hero {
+            padding: 7rem 5% 5rem;
+            text-align: center;
+            background: linear-gradient(135deg, #ecfdf5 0%, #F3D795 100%);
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: var(--primary-green);
+            opacity: 0.05;
+            border-radius: 50%;
+            top: 10%;
+            left: 5%;
+            animation: floating 6s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background: var(--gold);
+            opacity: 0.05;
+            border-radius: 50%;
+            bottom: 10%;
+            right: 5%;
+            animation: floatingReverse 7s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        .hero-content {
+            z-index: 1;
+            max-width: 800px;
+            animation: fadeInUp 1s ease-out 0.2s backwards;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+            line-height: 1.2;
+            animation: fadeInUp 1s ease-out 0.5s backwards;
+        }
+        
+        .text-green { color: var(--dark-green); }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-light);
+            margin-bottom: 2.5rem;
+            animation: fadeInUp 1s ease-out 0.8s backwards;
+        }
+
+        .cta-btn {
+            background: linear-gradient(90deg, var(--gold) 0%, #FBBF24 100%);
+            color: var(--text-dark);
+            padding: 1.2rem 3rem;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            animation: pulse-gold 2s infinite;
+            transition: all 0.3s ease;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(245, 158, 11, 0.5);
+        }
+
+        /* ফিচার সেকশন */
+        .features {
+            padding: 6rem 5%;
+            background: #ffffff;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 4rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 2.0s forwards;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .feature-card {
+            background: var(--white);
+            border: 1px solid #e5e7eb;
+            padding: 3rem 2rem;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card:nth-child(1) { opacity: 0; animation: slideInLeft 0.6s ease-out 2.9s forwards; }
+        .feature-card:nth-child(2) { opacity: 0; animation: fadeInUp 0.6s ease-out 4.5s forwards; }
+        .feature-card:nth-child(3) { opacity: 0; animation: slideInRight 0.6s ease-out 5.5s forwards; }
+
+        .feature-card:hover {
+            transform: translateY(-15px);
+            box-shadow: var(--shadow);
+            border-color: transparent;
+        }
+
+        .feature-icon-wrapper {
+            width: 80px;
+            height: 80px;
+            background: #ecfdf5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2.5rem;
+            color: var(--primary-green);
+            transition: 0.5s;
+        }
+
+        .feature-card:hover .feature-icon-wrapper {
+            background: var(--primary-green);
+            color: var(--white);
+            transform: rotateY(180deg);
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            color: var(--text-light);
+        }
+
+        /* ফুটার */
+        footer {
+            background: var(--text-dark);
+            color: var(--white);
+            padding: 2rem 5%;
+            text-align: center;
+            border-top: 5px solid var(--gold);
+        }
+
+        /* রেস্পন্সিভ */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+            .hero::before, .hero::after { display: none; }
+            .feature-card { opacity: 1; animation: fadeInUp 0.8s ease-out forwards; }
+        }
+
+        /* অ্যাড কন্টেইনার স্টাইল (ডিফল্টভাবে সেন্টার্ড) */
+        .ad-container {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            margin: 10px 0;
+            overflow: hidden; /* অ্যাড পেজ লেআউট না ভাঙার জন্য */
+            background-color: rgba(0,0,0,0.02); /* অ্যাড এরিয়া আলাদা করার জন্য হালকা ব্যাকগ্রাউন্ড */
+            padding: 5px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- টোস্ট কন্টেইনার -->
+    <div id="toast-container"></div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyD2ijPBMVDCrUwBb1kECnkbxkM9RSU-t-4",
+            authDomain: "online-income-bd-63ff7.firebaseapp.com",
+            databaseURL: "https://online-income-bd-63ff7-default-rtdb.firebaseio.com",
+            projectId: "online-income-bd-63ff7",
+            storageBucket: "online-income-bd-63ff7.firebasestorage.app",
+            messagingSenderId: "557996225532",
+            appId: "1:557996225532:web:9a366dc12dc48ac51db879",
+            measurementId: "G-H45LT1MH4C"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        // সংশোধিত ন্যাভিগেশন ফাংশন
+        // এখন এটি কোনো চেক ছাড়াই সরাসরি ড্যাশবোর্ডে নিয়ে যাবে
+        window.navigateToWebsite = function(element) {
+            // লোডিং ইফেক্ট দেখানো
+            const originalContent = element.innerHTML;
+            element.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> যাচ্ছে...';
+            element.style.opacity = "0.8";
+            element.style.pointerEvents = "none";
+
+            // সরাসরি ড্যাশবোর্ডে রিডাইরেক্ট
+            setTimeout(() => {
+                window.location.href = 'website.html';
+            }, 600); // ৬০০ মিলিসেকেন্ড পর রিডাইরেক্ট হবে
+        };
+
+        // Auth State Observer (অপশনাল: অটোমেটিক রিডাইরেক্টের জন্য)
+        onAuthStateChanged(auth, (user) => {
+            const navBtn = document.querySelector('.nav-btn');
+            const ctaBtn = document.querySelector('.cta-btn');
+            
+            if (user) {
+                // ইউজার লগড-ইন থাকলে অটোমেটিক রিডাইরেক্ট
+                window.location.href = 'website.html';
+            } else {
+                // ইউজার লগড-ইন না থাকলে বাটনগুলো দেখাবে
+                if(navBtn) {
+                    navBtn.innerHTML = '<i class="ri-login-circle-line"></i> লগইন';
+                    navBtn.style.opacity = "1";
+                }
+                if(ctaBtn) {
+                    ctaBtn.innerHTML = '<i class="ri-rocket-line"></i> এখনই শুরু করুন';
+                    ctaBtn.onclick = function() { navigateToWebsite(this); };
+                }
+            }
+        });
+
+    </script>
+
+    <!-- অ্যাড কন্টেইনার (Header Top) -->
+    <div class="ad-container">
+        <script type="text/javascript">
+            atOptions = { 'key' : '56d64c2f6fa55b296d586660a21072f0', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+    </div>
+
+    <!-- হেডার -->
+    <header>
+        <div class="logo">
+            <i class="ri-money-dollar-circle-fill"></i>
+            <span>Online Income BD</span>
+        </div>
+        <!-- এখানে লজিক যুক্ত করা হয়েছে -->
+        <button class="nav-btn" onclick="navigateToWebsite(this)">
+            <i class="ri-loader-4-line ri-spin"></i> চেক হচ্ছে...
+        </button>
+    </header>
+
+    <!-- অ্যাড কন্টেইনার (Header Bottom) -->
+    <div class="ad-container">
+        <script type="text/javascript">
+            atOptions = { 'key' : '56d64c2f6fa55b296d586660a21072f0', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+    </div>
+
+    <main>
+        <!-- হিরো সেকশন -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>বিজ্ঞাপন দেখে <br><span class="text-green">ঘরে বসে আয়</span> করুন</h1>
+                <p>সহজ ও স্বচ্ছ পেমেন্ট সিস্টেম। প্রতিদিন বিজ্ঞাপন দেখে বিকাশ বা নগদে টাকা তুলুন। সম্পূর্ণ বিশ্বস্ত প্ল্যাটফর্ম।</p>
+                
+                <!-- অ্যাড কন্টেইনার (Hero Middle) -->
+                <div class="ad-container">
+                    <script type="text/javascript">
+                        atOptions = { 'key' : '56d64c2f6fa55b296d586660a21072f0', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+                    </script>
+                    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+                </div>         
+                
+                <!-- পালসিং বাটন -->
+                <a href="javascript:void(0)" class="cta-btn" onclick="navigateToWebsite(this)">
+                    <i class="ri-rocket-line"></i> এখনই শুরু করুন
+                </a>
+                
+                <!-- অ্যাড কন্টেইনার (Hero Bottom) -->
+                <div class="ad-container">
+                    <script type="text/javascript">
+                        atOptions = { 'key' : '56d64c2f6fa55b296d586660a21072f0', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+                    </script>
+                    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+                </div>
+            </div>
+        </section>
+
+        <!-- অ্যাড কন্টেইনার (Pre-Features) -->
+        <div class="ad-container">
+            <script type="text/javascript">
+                atOptions = { 'key' : '56d64c2f6fa55b296d586660a21072f0', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+            </script>
+            <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+        </div>
+
+        <!-- ফিচার সেকশন -->
+        <section class="features">
+            <div class="section-title">
+                <h2>কেন আমাদের বেছে নেবেন?</h2>
+                <p>আমাদের প্ল্যাটফর্মের বিশেষত্বসমূহ</p>
+            </div>
+
+            <!-- অ্যাড কন্টেইনার (Features Top) -->
+            <div class="ad-container">
+                <script type="text/javascript">
+                    atOptions = { 'key' : '56d64c2f6fa55b296d586660a21072f0', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+                </script>
+                <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+            </div>
+
+            <div class="features-grid">
+                <!-- ফিচার ১ -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="ri-time-fill"></i>
+                    </div>
+                    <h3>দ্রুত আয়</h3>
+                    <p>মাত্র ৩০ সেকেন্ডে বিজ্ঞাপন দেখে আয় করুন। সময় নষ্ট করার কোনো প্রয়োজন নেই।</p>
+                </div>
+                
+                <!-- অ্যাড কন্টেইনার (Grid Break 1) -->
+                is there anything else?
+                <div class="ad-container">
+                    <script type="text/javascript">
+                        atOptions = { 'key' : '56d64c2f6fa55b296d586660a21072f0', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+                    </script>
+                    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+                </div>
+
+                <!-- ফিচার ২ -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="ri-bank-card-fill"></i>
+                    </div>
+                    <h3>ইনস্ট্যান্ট পেমেন্ট</h3>
+                    <p>বিকাশ এবং নগদের মাধ্যমে মুহূর্তেই পেমেন্ট পাবেন। কোনো লুকানো চার্জ নেই।</p>
+                </div>
+
+                <div class="ad-container">
+                    <script type="text/javascript">
+                        atOptions = { 'key' : '56d64c2f6fa55b296d586660a21072f0', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+                    </script>
+                    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+                </div>
+
+                <!-- ফিচার ৩ -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="ri-user-add-fill"></i>
+                    </div>
+                    <h3>রেফার বোনাস</h3>
+                    <p>বন্ধুদের রেফার করুন এবং প্রতি রেফারে পান ১ পয়েন্ট বোনাস! সর্বোচ্চ ১০ জন,বন্ধুকে আমন্ত্রণ জানাতে পারবেন।</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- অ্যাড কন্টেইনার (Footer Top) -->
+    <div class="ad-container">
+        <script type="text/javascript">
+            atOptions = { 'key' : '56d64c2f6fa55b296d586660a21072f0', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+    </div>
+
+    <!-- ফুটার -->
+    <footer>
+        <div class="logo" style="justify-content: center; margin-bottom: 1rem; color: var(--white);">
+            <i class="ri-money-dollar-circle-fill" style="color: var(--gold);"></i>
+            <span>Online Income BD</span>
+        </div>
+        <p>&copy; ২০২৬ Online Income BD. সর্বস্বত্ব সংরক্ষিত।</p>
+    </footer>
+
+    <!-- অ্যাড কন্টেইনার (Footer Bottom) -->
+    <div class="ad-container">
+        <script type="text/javascript">
+            atOptions = { 'key' : '56d64c2f6fa55b296d586660a21072f0', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+    </div>
+
+    <!-- PopAds/Other Scripts -->
+    <script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js"></script>
+    <script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js"></script>
+    <script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js"></script>
+
+    <!-- Custom Toast Script (এটি মডিউলের বাইরে থাকবে যাতে সবখানে কাজ করে) -->
+    <script>
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let iconClass = 'ri-information-line';
+            if (type === 'success') iconClass = 'ri-checkbox-circle-line';
+            if (type === 'error') iconClass = 'ri-error-warning-line';
+
+            toast.innerHTML = `<i class="${iconClass}"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+
+            // ৩ সেকেন্ড পর রিমুভ
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+</body>
+</html>

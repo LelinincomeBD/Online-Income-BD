@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <link rel="shortcut icon" href="Online Income.png" type="image/o-icon">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>টাকা উত্তোলন - Online Income BD</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+  <style>
+    /* --- CSS Variables & Modern Theme --- */
+    :root {
+      --primary: #10B981;       /* Modern Green */
+      --primary-dark: #059669;
+      --secondary: #F59E0B;     /* Golden Amber */
+      --danger: #EF4444;
+      --dark: #1F2937;
+      --text-main: #111827;
+      --text-sub: #6B7280;
+      
+      --bg-body: #F9FAFB;
+      --bg-card: #FFFFFF;
+      
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    /* --- Main App Wrapper --- */
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-body);
+      min-height: 100vh;
+    }
+
+    /* --- Header --- */
+    .app-header {
+      padding: 20px;
+      background: var(--bg-body);
+    }
+    
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* --- Balance Card (Glassmorphism Gradient) --- */
+    .balance-card {
+      background: linear-gradient(135deg, var(--primary) 0%, #059669 100%);
+      border-radius: var(--radius-lg);
+      padding: 25px;
+      color: white;
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 25px;
+    }
+
+    .balance-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+      animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .balance-label {
+      font-size: 14px;
+      opacity: 0.9;
+      font-weight: 500;
+      position: relative;
+      z-index: 1;
+    }
+
+    .balance-amount {
+      font-size: 36px;
+      font-weight: 700;
+      font-family: 'Space Grotesk', sans-serif;
+      margin: 5px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .balance-points {
+      font-size: 14px;
+      opacity: 0.9;
+      font-weight: 500;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* --- Content Area --- */
+    .content-area {
+      padding: 0 20px 100px 20px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .section-title i { color: var(--primary); }
+
+    /* --- Payment Method Selection Grid --- */
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    .method-item {
+      background: var(--bg-card);
+      border: 2px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 15px 5px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100px;
+    }
+
+    .method-item img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      margin-bottom: 8px;
+      border-radius: 50%;
+    }
+
+    .method-item i {
+      font-size: 32px;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .method-item span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .method-item.active {
+      border-color: var(--primary);
+      background: rgba(16, 185, 129, 0.04);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+    }
+
+    .method-item.active i, .method-item.active span {
+      color: var(--primary-dark);
+    }
+
+    /* --- Form Inputs (Modern Floating Style) --- */
+    .form-container {
+      display: none; /* Hidden initially */
+      animation: slideDown 0.3s ease-out forwards;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .input-group {
+      margin-bottom: 15px;
+      position: relative;
+    }
+
+    .custom-input {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--bg-card);
+      border: 1px solid #E5E7EB;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      color: var(--text-main);
+      transition: all 0.2s;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .custom-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    .custom-label {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      color: var(--text-sub);
+      font-size: 14px;
+      pointer-events: none;
+      transition: all 0.2s;
+      background: var(--bg-card);
+      padding: 0 4px;
+    }
+
+    .custom-input:focus ~ .custom-label,
+    .custom-input:not(:placeholder-shown) ~ .custom-label {
+      top: -10px;
+      left: 12px;
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* --- Operator Selection (Recharge Only) --- */
+    .operator-selector {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    
+    .operator-chip {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      border: 1px solid #E5E7EB;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .operator-chip.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+    }
+
+    /* --- Buttons --- */
+    .action-buttons {
+      margin-top: 30px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--text-sub);
+      border: 1px solid #E5E7EB;
+    }
+
+    .btn-ghost {
+        background: transparent;
+        color: var(--primary);
+        font-size: 14px;
+        margin-top: 15px;
+        width: 100%;
+    }
+
+    /* --- Toast Notification --- */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #333;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 14px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      z-index: 1000;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: max-content;
+      max-width: 90%;
+    }
+    
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    
+    .toast.success { background: var(--primary-dark); }
+    .toast.error { background: var(--danger); }
+
+    /* --- Ad Banners --- */
+    .ad-banner {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 0;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+    }
+
+    /* Helper classes */
+    .hidden { display: none !important; }
+
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Top Ad -->
+    <div class="ad-banner">
+      <script type="text/javascript"> atOptions = { 	'key' : 'a31f6440a4a178b774c075b06db0cbc5', 	'format' : 'iframe', 	'height' : 50, 	'width' : 320, 	'params' : {} }; </script> 
+      <script type="text/javascript" src="https://www.highperformanceformat.com/a31f6440a4a178b774c075b06db0cbc5/invoke.js" ></script>
+    </div>
+
+    <div class="app-header">
+      <div class="header-top">
+        <button class="btn btn-secondary" style="width: 40px; padding: 0; flex: none;" onclick="window.history.back()">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <h1 class="page-title">টাকা উত্তোলন</h1>
+        <button class="btn btn-secondary" style="width: 40px; padding: 0; flex: none;" onclick="window.location.href='withdraw_history.html'">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </button>
+      </div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+      <!-- Balance Card -->
+      <div class="balance-card">
+        <div class="balance-label">বর্তমান ব্যালেন্স</div>
+        <div class="balance-amount" id="currentBalance">0.0</div>
+        <div class="balance-points">পয়েন্ট</div>
+      </div>
+    </div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+    <div class="content-area">
+      
+      <!-- Section: Select Method -->
+      <div class="section-title">
+        <i class="fa-solid fa-wallet"></i> পেমেন্ট পদ্ধতি
+      </div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+      <div class="method-grid">
+        <div class="method-item" data-method="bkash" onclick="selectMethod('bkash')">
+          <img src="bkash_logo.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block'" alt="bKash">
+          <i class="fa-solid fa-b" style="display:none; color:#E2136E"></i>
+          <span>বিকাশ</span>
+        </div>
+        <div class="method-item" data-method="nagad" onclick="selectMethod('nagad')">
+          <img src="nagad_logo.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block'" alt="Nagad">
+          <i class="fa-solid fa-n" style="display:none; color:#F6921E"></i>
+          <span>নগদ</span>
+        </div>
+        <div class="method-item" data-method="recharge" onclick="selectMethod('recharge')">
+          <i class="fa-solid fa-mobile-screen"></i>
+          <span>রিচার্জ</span>
+        </div>
+      </div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+      <!-- Form Section (Hidden initially) -->
+      <div id="formContainer" class="form-container">
+        
+        <div class="section-title">
+          <i class="fa-solid fa-pen-to-square"></i> বিস্তারিত তথ্য
+        </div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+        <div class="input-group">
+          <input type="text" id="contactName" class="custom-input" placeholder=" ">
+          <label class="custom-label">আপনার নাম (ঐচ্ছিক)</label>
+        </div>
+
+        <div class="input-group">
+          <input type="number" id="contactNumber" class="custom-input" placeholder=" ">
+          <label class="custom-label" id="numberLabel">মোবাইল নম্বর</label>
+        </div>
+
+        <div class="input-group">
+          <input type="number" id="withdrawAmount" class="custom-input" placeholder=" ">
+          <label class="custom-label">পরিমাণ (পয়েন্ট)</label>
+        </div>
+        <div style="font-size: 12px; color: var(--text-sub); margin-top: -10px; margin-bottom: 15px; text-align: right;">
+          * সর্বনিম্ন ২০ পয়েন্ট
+        </div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+        <!-- SIM Operator Selector (Only for Recharge) -->
+        <div id="operatorSection" class="hidden">
+          <div class="section-title" style="font-size: 14px; margin-bottom: 8px;">অপারেটর নির্বাচন করুন</div>
+          <div class="operator-selector">
+            <div class="operator-chip" onclick="selectOperator(this, 'GP')">GP</div>
+            <div class="operator-chip" onclick="selectOperator(this, 'Robi')">Robi</div>
+            <div class="operator-chip" onclick="selectOperator(this, 'Airtel')">Airtel</div>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn btn-secondary" id="cancelBtn">
+            <i class="fa-solid fa-xmark"></i> বাতিল
+          </button>
+          <button class="btn btn-primary" id="submitBtn">
+            রিকোয়েস্ট পাঠান
+          </button>
+        </div>
+   <div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>     
+        <button class="btn btn-ghost" onclick="window.location.href='withdraw_history.html'">
+            আগের রিকোয়েস্টগুলো দেখুন
+        </button>
+      </div>
+
+    </div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div><div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+    <!-- Bottom Ad -->
+    <div class="ad-banner">
+      <script async="async" data-cfasync="false" src="https://pl28226820.effectivegatecpm.com/5b23cb5726a82760ffa0b79a03ce5698/invoke.js"></script>
+      <div id="container-5b23cb5726a82760ffa0b79a03ce5698" style="max-width: 300px; margin: 0 auto; min-height: 250px;"></div>
+    </div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+  </div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+  <!-- Toast Notification Element -->
+  <div id="toast" class="toast">
+    <i class="fa-solid fa-circle-info"></i>
+    <span id="toastMsg">Message</span>
+  </div>
+
+  <script>
+    // --- Configuration ---
+    const MIN_WITHDRAW_POINTS = 20;
+    let selectedMethod = null;
+    let selectedOperator = null;
+    let currentUserRef = null;
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD2ijPBMVDCrUwBb1kECnkbxkM9RSU-t-4",
+      authDomain: "online-income-bd-63ff7.firebaseapp.com",
+      databaseURL: "https://online-income-bd-63ff7-default-rtdb.firebaseio.com",
+      projectId: "online-income-bd-63ff7",
+      storageBucket: "online-income-bd-63ff7.firebasestorage.app",
+      messagingSenderId: "557996225532",
+      appId: "1:557996225532:web:9a366dc12dc48ac51db879",
+      measurementId: "G-H45LT1MH4C"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    // UI Elements
+    const currentBalanceEl = document.getElementById('currentBalance');
+    const formContainer = document.getElementById('formContainer');
+    const operatorSection = document.getElementById('operatorSection');
+    const numberLabel = document.getElementById('numberLabel');
+    const toastEl = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+
+    // Auth Check & Balance Load
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        currentUserRef = db.ref('users/' + user.uid);
+        currentUserRef.on('value', snapshot => {
+          const data = snapshot.val();
+          if(data) {
+            currentBalanceEl.textContent = (data.points || 0).toFixed(1);
+          }
+        });
+      } else {
+        window.location.href = 'website.html';
+      }
+    });
+
+    // Method Selection Logic
+    function selectMethod(method) {
+      selectedMethod = method;
+      
+      // UI Updates
+      document.querySelectorAll('.method-item').forEach(el => el.classList.remove('active'));
+      document.querySelector(`.method-item[data-method="${method}"]`).classList.add('active');
+
+      // Show Form
+      formContainer.style.display = 'block';
+      operatorSection.classList.add('hidden');
+      
+      // Reset Inputs
+      document.getElementById('contactName').value = '';
+      document.getElementById('contactNumber').value = '';
+      document.getElementById('withdrawAmount').value = '';
+      selectedOperator = null;
+      document.querySelectorAll('.operator-chip').forEach(c => c.classList.remove('active'));
+
+      // Specific Logic
+      if (method === 'recharge') {
+        numberLabel.textContent = 'রিচার্জ নম্বর';
+        operatorSection.classList.remove('hidden');
+      } else {
+        numberLabel.textContent = 'মোবাইল নম্বর';
+      }
+    }
+
+    // Operator Selection Logic
+    function selectOperator(el, operator) {
+      selectedOperator = operator;
+      document.querySelectorAll('.operator-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    // Toast Function
+    function showToast(msg, type = 'info') {
+      toastMsg.textContent = msg;
+      toastEl.className = `toast show ${type}`;
+      const icon = toastEl.querySelector('i');
+      icon.className = type === 'success' ? 'fa-solid fa-circle-check' : 
+                      type === 'error' ? 'fa-solid fa-circle-xmark' : 'fa-solid fa-circle-info';
+      
+      setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 3000);
+    }
+
+    // Submit Withdrawal
+    submitBtn.addEventListener('click', async () => {
+      const amount = parseFloat(document.getElementById('withdrawAmount').value);
+      const number = document.getElementById('contactNumber').value.trim();
+      const name = document.getElementById('contactName').value.trim();
+      const currentBalance = parseFloat(currentBalanceEl.textContent);
+
+      // Validation
+      if (!selectedMethod) { showToast('অনুগ্রহ করে পদ্ধতি নির্বাচন করুন', 'error'); return; }
+      if (!number) { showToast('মোবাইল নম্বর দিন', 'error'); return; }
+      if (isNaN(amount) || amount < MIN_WITHDRAW_POINTS) { showToast(`সর্বনিম্ন ${MIN_WITHDRAW_POINTS} পয়েন্ট প্রয়োজন`, 'error'); return; }
+      if (amount > currentBalance) { showToast('পর্যাপ্ত ব্যালেন্স নেই', 'error'); return; }
+      if (selectedMethod === 'recharge' && !selectedOperator) { showToast('অপারেটর নির্বাচন করুন', 'error'); return; }
+
+      // API Call
+      submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> প্রসেসিং...';
+      submitBtn.disabled = true;
+
+      try {
+        const userId = auth.currentUser.uid;
+        const userName = auth.currentUser.displayName || name || 'User';
+        
+        await db.ref('withdrawals').push({
+          userId: userId,
+          userName: userName,
+          amount: amount,
+          method: selectedMethod,
+          contactName: name,
+          contactNumber: number,
+          operator: selectedOperator,
+          timestamp: firebase.database.ServerValue.TIMESTAMP,
+          status: 'pending'
+        });
+
+        // Deduct Balance
+        await currentUserRef.transaction(data => {
+          if (data) {
+            data.points = (data.points || 0) - amount;
+          }
+          return data;
+        });
+
+        showToast('উত্তোলন রিকোয়েস্ট সফল হয়েছে!', 'success');
+        
+        // Reset UI
+        formContainer.style.display = 'none';
+        document.querySelectorAll('.method-item').forEach(el => el.classList.remove('active'));
+        selectedMethod = null;
+
+        setTimeout(() => {
+            window.location.href = 'withdraw_history.html';
+        }, 2000);
+
+      } catch (error) {
+        console.error(error);
+        showToast('কিছু ভুল হয়েছে। আবার চেষ্টা করুন।', 'error');
+      } finally {
+        submitBtn.innerHTML = 'রিকোয়েস্ট পাঠান';
+        submitBtn.disabled = false;
+      }
+    });
+
+    // Cancel Button
+    cancelBtn.addEventListener('click', () => {
+      window.location.href = 'website.html';
+    });
+
+  </script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+</body>
+</html>

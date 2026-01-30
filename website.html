@@ -1,0 +1,2650 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <link rel="shortcut icon" href="Online Income.png" type="image/o-icon">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Online Income BD</title>
+  
+  <!-- Google Fonts: Space Grotesk & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+
+  <style>
+    /* কালার থিম আপডেট: উজ্জ্বল সবুজ ও নীল, সোনালী */
+    :root{
+      --primary: #28a745;       /* উজ্জ্বল সবুজ */
+      --primary-dark: #218838;  /* গাঢ় সবুজ */
+      --secondary: #007bff;     /* উজ্জ্বল নীল */
+      --secondary-dark: #0056b3;/* গাঢ় নীল */
+      --accent: #F59E0B;        /* সোনালী */
+      --danger: #dc3545;
+      --success: #28a745;
+      --warning: #F59E0B;
+      --text-light: #ffffff;
+      --text-dark: #212529;
+      --text-muted: #6c757d;
+      --card-bg: #ffffff;
+      --body-bg: #f8f9fa;       /* লাইট গ্রে */
+      --shadow-color: rgba(0, 0, 0, 0.1);
+      
+      /* গ্র্যাডিয়েন্ট */
+      --gradient-primary: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      --gradient-secondary: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+      --gradient-success: linear-gradient(135deg, #28a745 0%, #218838 100%);
+      --gradient-warning: linear-gradient(135deg, var(--accent) 0%, #D97706 100%);
+      --gradient-danger: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+      
+      --dark-bg: #343a40;
+      --bell-color: #F59E0B;
+      --google-color: #DB4437;
+      --whatsapp-color: #25D366; /* WhatsApp green */
+
+      /* Ripple effect variables */
+      --ripple-duration: 0.6s;
+      --ripple-color: rgba(255, 255, 255, 0.4);
+    }
+    
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif; /* ফন্ট আপডেট */
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Space Grotesk', sans-serif; /* হেডিং ফন্ট */
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--body-bg);
+      color: var(--text-dark);
+      -webkit-tap-highlight-color: transparent; /* Remove blue highlight on tap */
+    }
+    
+    /* অ্যানিমেশন */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse-gold {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+
+    @keyframes ripple {
+        from {
+            transform: scale(0);
+            opacity: 1;
+        }
+        to {
+            transform: scale(4);
+            opacity: 0;
+        }
+    }
+    
+    /* Modern App Container */
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background: var(--body-bg);
+      position: relative; /* For fixed elements */
+      padding-bottom: 70px; /* Space for bottom nav */
+    }
+    
+    /* Global Card Style */
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      position: relative;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--gradient-primary);
+    }
+
+    /* --- NEW: Top App Bar (Sticky Header) --- */
+    .app-top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 15px;
+      background: var(--card-bg); /* Use card background for header */
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      max-width: 420px; /* Match app container max-width */
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .app-top-bar .left,
+    .app-top-bar .right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .app-top-bar .center {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--primary-dark);
+    }
+
+    .top-bar-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--gradient-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+        font-weight: 600;
+        overflow: hidden;
+        background-size: cover;
+        background-position: center;
+        cursor: pointer;
+    }
+
+    .top-bar-balance {
+        background: var(--gradient-primary);
+        color: var(--text-light);
+        padding: 8px 12px;
+        border-radius: 20px;
+        font-size: 16px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .top-bar-notification-icon {
+        position: relative;
+        cursor: pointer;
+        color: var(--accent);
+        font-size: 22px;
+    }
+    .top-bar-notification-icon .badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: var(--danger);
+        color: white;
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 700;
+        display: none;
+    }
+
+    /* --- NEW: Hero Balance Card --- */
+    .hero-balance-card {
+        margin-top: 70px; /* Space for sticky header */
+        background: var(--gradient-secondary);
+        color: var(--text-light);
+        padding: 30px 25px;
+        border-radius: 20px;
+        margin: 70px 15px 20px 15px; /* Adjust margin-top for header */
+        box-shadow: 0 15px 35px rgba(0, 123, 255, 0.2);
+        text-align: center;
+        animation: fadeInUp 0.6s ease-out;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    .hero-balance-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB2aWV3Qm94PSIwIDAgNzU4IDU1NyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTAgOTUuNjk4NEMzMzMuMzMzIC0yNi44NzMgNTQxLjggMTYuMzk1IDc1OC41IDQwLjkzNFY1NTdIMFY5NS42OTg0WiIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC4wNSIvPgo8cGF0aCBkPSJNMCAyMjcuNzEzQzIzNy4xMzEgOTEuNTg4IDQ5My4xNTUgMTU5LjMzMiA3NjggMzU5VjcwHDBWMjI3LjcxM1oiIGZpbGw9IndoaXRlIiBmaWxsLW9wYWNpdHk9IjAuMDgiLz4KPC9zdmc+') no-repeat center center;
+        background-size: cover;
+        opacity: 0.1;
+        z-index: 0;
+    }
+    .hero-balance-card .content {
+        position: relative;
+        z-index: 1;
+    }
+    .hero-balance-card h2 {
+        font-size: 18px;
+        margin: 0 0 10px 0;
+        font-weight: 500;
+        opacity: 0.8;
+    }
+    .hero-balance-card .balance-amount {
+        font-size: 48px;
+        font-weight: 800;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .hero-balance-card .balance-amount i {
+        font-size: 38px;
+        color: var(--accent); /* Golden icon */
+    }
+
+    /* --- NEW: Quick Actions Grid --- */
+    .quick-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin: 0 15px 20px 15px;
+      padding: 0;
+    }
+
+    .action-item {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 600;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .action-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .action-item i {
+        font-size: 30px;
+        color: var(--secondary);
+    }
+    .action-item.referral i { color: var(--primary); }
+    .action-item.history i { color: var(--accent); }
+    .action-item.settings i { color: var(--text-muted); }
+    .action-item.notifications i { color: var(--bell-color); }
+    
+    /* Ripple Effect for clickable items */
+    .ripple {
+        position: relative;
+        overflow: hidden;
+        transform: translate3d(0, 0, 0);
+    }
+    .ripple:after {
+        content: "";
+        display: block;
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        background-image: radial-gradient(circle, var(--ripple-color) 10%, transparent 10.01%);
+        background-repeat: no-repeat;
+        background-position: 50%;
+        transform: scale(10, 10);
+        opacity: 0;
+        transition: transform .5s, opacity 1s;
+    }
+    .ripple:active:after {
+        transform: scale(0, 0);
+        opacity: 0.2;
+        transition: 0s;
+    }
+
+    /* --- NEW: Bottom Navigation Bar --- */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--card-bg);
+      box-shadow: 0 -5px 15px rgba(0,0,0,0.03);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      max-width: 420px;
+      margin: 0 auto;
+      width: 100%;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      display: none; /* Hidden by default, shown by JS when logged in */
+    }
+
+    .bottom-nav .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      flex: 1;
+      padding: 5px 0;
+      transition: color 0.3s ease, transform 0.2s ease;
+    }
+
+    .bottom-nav .nav-item i {
+      font-size: 22px;
+      margin-bottom: 3px;
+      transition: color 0.3s ease;
+    }
+
+    .bottom-nav .nav-item.active {
+      color: var(--primary);
+    }
+    .bottom-nav .nav-item.active i {
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .bottom-nav .nav-item:hover {
+      color: var(--primary-dark);
+    }
+    .bottom-nav .nav-item:hover i {
+      color: var(--primary-dark);
+    }
+    
+    /* Existing Styles adapted */
+    .app {
+      padding: 0; /* Remove padding as content is managed by specific sections */
+      box-shadow: none; /* Remove shadow from main app div */
+      margin-bottom: 0;
+      background: none;
+    }
+    .app::before {
+        display: none; /* Remove border from main app div */
+    }
+
+    /* Modern Button */
+    .btn {
+      background: var(--gradient-primary);
+      border: 0;
+      color: var(--text-light);
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(40, 167, 69, 0.2); /* Use primary color for shadow */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      width: 100%; /* Default to full width for consistency */
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.2);
+      transition: all 0.5s ease;
+    }
+    
+    .btn:hover::before {
+      left: 100%;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(40, 167, 69, 0.3);
+    }
+    
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 5px rgba(40, 167, 69, 0.2);
+    }
+    
+    .btn:disabled {
+      background: #ccc;
+      color: #888;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    
+    .btn-success {
+      background: var(--gradient-warning); /* সোনালী উইথড্র বাটন */
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.2);
+    }
+    
+    .btn-success:hover {
+      box-shadow: 0 6px 15px rgba(245, 158, 11, 0.3);
+    }
+    
+    .btn-danger {
+      background: var(--gradient-danger);
+      box-shadow: 0 4px 10px rgba(239, 68, 68, 0.2);
+    }
+    
+    .btn-danger:hover {
+      box-shadow: 0 6px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-whatsapp {
+      background-color: var(--whatsapp-color); /* WhatsApp green */
+      color: var(--text-light);
+      box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+      font-weight: 700;
+    }
+    .btn-whatsapp:hover {
+      background-color: #1DA851; /* Darker green on hover */
+      box-shadow: 0 6px 15px rgba(37, 211, 102, 0.4);
+    }
+    .btn-whatsapp i {
+      color: var(--text-light);
+    }
+    
+    /* Google Button Style */
+    .btn-google {
+      background: white;
+      color: var(--text-dark);
+      border: 1px solid #ddd;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-google:hover {
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      background: #f8f9fa;
+    }
+    
+    .btn-google i {
+      color: var(--google-color);
+    }
+    
+    /* Modern Progress Ring (No longer needed on this page) */
+    
+    /* Modern Success Toast */
+    .cream-strip {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      top: 20px;
+      height: 50px;
+      background: var(--gradient-success);
+      width: 300px;
+      max-width: 90%;
+      border-radius: 12px;
+      transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: var(--text-light);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      gap: 8px;
+      font-size: 16px;
+    }
+    
+    .cream-strip.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    
+    /* Modern Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+      z-index: 100;
+    }
+    
+    .modal.active {
+      display: flex;
+    }
+    
+    .ad-box {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card-bg);
+      padding: 25px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .ad-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--gradient-primary);
+    }
+    
+    h3 {
+      color: var(--primary-dark);
+      margin-top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 22px;
+    }
+    
+    h3 i {
+      font-size: 24px;
+    }
+    
+    .ad-count {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    
+    .ad-progress {
+      height: 10px;
+      background: #eee;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 15px;
+    }
+    
+    .ad-progress > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--gradient-success);
+      transition: width 1s linear;
+    }
+    
+    /* Auth Panel */
+    .auth-panel {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card-bg);
+      padding: 0;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      text-align: center;
+      overflow: hidden;
+      animation: fadeInUp 0.8s ease-out;
+      margin-top: 50px; /* Push down auth content */
+    }
+    
+    .auth-header {
+      background: var(--gradient-primary);
+      color: var(--text-light);
+      padding: 20px;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: left;
+    }
+    
+    .auth-content {
+      padding: 25px;
+    }
+    
+    .auth-panel h2 {
+      display: none;
+    }
+    
+    .input-group {
+      position: relative;
+      margin: 15px 0;
+    }
+    
+    .input-group i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 18px;
+      z-index: 5;
+    }
+    
+    .input {
+      width: 100%;
+      padding: 15px 15px 15px 45px;
+      margin: 0;
+      border-radius: 10px;
+      border: 1px solid #e0e0e0;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      background: #f9f9f9;
+    }
+    
+    .input:focus {
+      border-color: var(--primary);
+      outline: none;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+    }
+    
+    .input:focus + i {
+      color: var(--primary);
+    }
+    
+    .term-checkbox-container {
+      text-align: left;
+      margin-top: 20px;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+    
+    .term-checkbox-container label {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    
+    .term-checkbox-container a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    
+    .muted {
+      color: var(--danger);
+      font-size: 14px;
+      margin-top: 15px;
+      font-weight: 600;
+    }
+    
+    .muted a {
+      color: var(--primary);
+    }
+    
+    .login-footer-text {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    
+    .login-footer-text a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .login-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+    
+    .login-controls .btn {
+      width: auto;
+      padding: 12px 25px;
+    }
+    
+    .login-controls .term-checkbox-container {
+      margin: 0;
+    }
+    
+    .login-link-group {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-top: 15px;
+      font-size: 14px;
+      padding-top: 15px;
+      border-top: 1px solid #eee;
+    }
+    
+    .login-link-group a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .login-link-group .muted {
+      margin: 0;
+      text-align: left;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    
+    .login-link-group .muted a {
+      color: var(--primary);
+    }
+    
+    /* Social Login Divider */
+    .social-divider {
+      display: flex;
+      align-items: center;
+      margin: 20px 0;
+    }
+    
+    .social-divider::before,
+    .social-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background-color: #eee;
+    }
+    
+    .social-divider span {
+      padding: 0 10px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    
+    /* Withdraw Modal Specific */
+    #withdrawMethod, #withdrawName, #withdrawContact {
+      font-size: 15px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #e0e0e0;
+      width: 100%;
+      margin: 10px 0;
+      background: #f9f9f9;
+      transition: all 0.3s ease;
+    }
+    
+    #withdrawMethod:focus, #withdrawName:focus, #withdrawContact:focus {
+      border-color: var(--primary);
+      outline: none;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+    }
+    
+    #withdrawMsg {
+      color: var(--danger);
+      font-weight: 600;
+    }
+    
+    .withdraw-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 15px;
+    }
+    
+    .withdraw-controls .btn {
+      padding: 10px 15px;
+      font-size: 14px;
+      width: auto;
+    }
+    
+    #closeWithdraw {
+      background: #e0e0e0;
+      color: var(--text-dark);
+    }
+    
+    #closeWithdraw:hover {
+      background: #d0d0d0;
+    }
+
+    /* Referral Modal Specific Styles */
+    #referralModal .ad-box h3 {
+        margin-bottom: 10px;
+    }
+    #referralModal .ad-box p {
+        color: var(--text-dark);
+        font-weight: 600;
+        font-size: 15px;
+        margin-bottom: 15px;
+    }
+    #referralModal #modalReferralCode {
+        color: var(--primary);
+        font-size: 18px;
+        font-weight: 700;
+        margin-right: 10px;
+        display: inline-block;
+        padding: 5px 10px;
+        background: rgba(40, 167, 69, 0.08);
+        border-radius: 8px;
+    }
+    #referralModal .referral-stats {
+        margin-top: 15px;
+        margin-bottom: 20px;
+        padding-top: 10px;
+        border-top: 1px solid #eee;
+    }
+    #referralModal .referral-controls {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 15px;
+    }
+    #referralModal .referral-controls .btn {
+        padding: 10px 15px;
+        font-size: 14px;
+        width: auto;
+    }
+    #referralModal #closeReferralModal {
+        background: #e0e0e0;
+        color: var(--text-dark);
+    }
+    #referralModal #closeReferralModal:hover {
+        background: #d0d0d0;
+    }
+
+    /* Forgot Panel Special Style */
+    #forgotPanel .auth-content .btn {
+      margin-top: 15px;
+    }
+    
+    /* Notification Panel */
+    .notification-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 320px;
+      max-width: 100%;
+      height: 100%;
+      background: var(--dark-bg);
+      transform: translateX(100%);
+      transition: transform 0.3s ease-out;
+      box-shadow: -5px 0 15px rgba(0, 0, 0, 0.2);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .notification-panel.open {
+      transform: translateX(0);
+    }
+    
+    .notification-header {
+      color: var(--text-light);
+      padding: 20px;
+      font-size: 18px;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .notification-list-container {
+      flex-grow: 1;
+      overflow-y: auto;
+      padding: 15px 0;
+    }
+    
+    .notification-item {
+      display: flex;
+      padding: 5px 20px 15px 20px;
+      position: relative;
+      color: var(--text-light);
+      border-left: 2px dotted rgba(255, 255, 255, 0.2);
+      margin-left: 30px;
+      transition: background-color 0.2s;
+      cursor: pointer;
+    }
+    
+    .notification-item:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+    
+    .notification-item:last-child {
+      border-left: none;
+      padding-bottom: 5px;
+    }
+    
+    .notification-item.unread {
+      background-color: rgba(40, 167, 69, 0.1); /* সবুজ হাইলাইট */
+      font-weight: 600;
+    }
+    
+    .notification-bell {
+      position: absolute;
+      left: -18px;
+      top: 0px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bell-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+    
+    .notification-bell i {
+      color: var(--dark-bg);
+      font-size: 16px;
+    }
+    
+    .notification-content {
+      flex-grow: 1;
+      padding-left: 10px;
+    }
+    
+.notification-time {
+      display: block;
+      font-size: 11px;
+      color: #aaa;
+      margin-top: 4px;
+    }
+    
+    .notification-message {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+    
+    .notification-footer {
+      padding: 10px 20px 15px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: #aaa;
+      font-size: 12px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    
+    .read-all-btn {
+      background: var(--primary);
+      color: var(--text-light);
+      padding: 8px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      margin-left: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .empty-notification {
+      text-align: center;
+      color: #aaa;
+      padding: 40px 20px;
+      font-size: 15px;
+    }
+    
+    /* Referral Section (No longer a main page section) */
+    
+    /* Ad Banner Container */
+    .ad-banner-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      min-height: 50px;
+      margin: 15px auto;
+      text-align: center;
+      padding: 0 15px;
+    }
+    
+    /* IP Warning Message */
+    .ip-warning {
+      background-color: rgba(220, 53, 69, 0.1);
+      border-left: 4px solid var(--danger);
+      color: var(--danger);
+      padding: 10px 15px;
+      margin: 10px 0;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+    }
+    
+    .ip-warning.show {
+      display: block;
+    }
+    
+    /* Referral Warning Message */
+    .referral-warning {
+      background-color: rgba(245, 158, 11, 0.1);
+      border-left: 4px solid var(--warning);
+      color: var(--warning);
+      padding: 10px 15px;
+      margin: 10px 0;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+    }
+    
+    .referral-warning.show {
+      display: block;
+    }
+    
+    /* Referral Stats (Integrated into modal) */
+    .referral-stats {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    
+    .referral-count {
+      font-weight: 700;
+      color: var(--primary);
+    }
+    
+    /* Task Info Section (No longer relevant on this page) */
+    .block-message {
+      background-color: rgba(220, 53, 69, 0.1);
+      border-left: 4px solid var(--danger);
+      color: var(--danger);
+      padding: 15px;
+      margin: 15px 15px 20px 15px; /* Add horizontal margin */
+      border-radius: 12px;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+    }
+    
+    .block-message.show {
+      display: block;
+    }
+    
+    .block-message i {
+      margin-right: 8px;
+      font-size: 18px;
+    }
+
+    /* Loader */
+    .loader-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1001;
+        flex-direction: column;
+        color: white;
+        font-size: 18px;
+        font-weight: 600;
+        text-align: center;
+    }
+    .loader-overlay.hidden {
+        display: none;
+    }
+    .loader-spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid var(--primary);
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin-bottom: 15px;
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    .loader-timer {
+        font-size: 32px;
+        font-weight: 800;
+        margin-top: 10px;
+        color: var(--accent);
+    }
+    .loader-text {
+        font-size: 16px;
+        margin-top: 10px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+      .app-top-bar {
+          padding: 8px 12px;
+      }
+      .app-top-bar .center {
+          font-size: 18px;
+      }
+      .top-bar-avatar {
+          width: 35px;
+          height: 35px;
+          font-size: 16px;
+      }
+      .top-bar-balance {
+          padding: 6px 10px;
+          font-size: 14px;
+      }
+      .top-bar-notification-icon {
+          font-size: 20px;
+      }
+      .hero-balance-card {
+        margin: 60px 12px 15px 12px;
+        padding: 25px 20px;
+      }
+      .hero-balance-card .balance-amount {
+        font-size: 42px;
+      }
+      .hero-balance-card .balance-amount i {
+        font-size: 32px;
+      }
+      .quick-actions-grid {
+        gap: 12px;
+        margin: 0 12px 15px 12px;
+      }
+      .action-item {
+        padding: 15px;
+      }
+      .action-item i {
+          font-size: 25px;
+      }
+      .notification-panel {
+        width: 100%;
+      }
+      .auth-panel {
+        margin-top: 30px;
+      }
+    }
+    
+    @media (max-width: 350px) {
+      .hero-balance-card .balance-amount {
+        font-size: 38px;
+      }
+      .hero-balance-card .balance-amount i {
+        font-size: 28px;
+      }
+      .login-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      
+      .login-controls .btn {
+        width: 100%;
+      }
+      
+      .login-controls .term-checkbox-container {
+        text-align: center;
+      }
+      
+      .login-link-group {
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- --- NEW: Top App Bar (Sticky Header) --- -->
+    <nav class="app-top-bar">
+        <div class="left" id="topBarLeft" style="display:none;"> <!-- Hidden by default, shown by JS -->
+            <a href="profile.html" class="top-bar-avatar ripple" id="topBarProfileAvatar">
+                <span id="topBarAvatarText">U</span>
+            </a>
+        </div>
+        <div class="center">Online Income BD</div>
+        <div class="right" id="topBarRight" style="display:none;"> <!-- Hidden by default, shown by JS -->
+            <div class="top-bar-notification-icon ripple" id="topBarNotificationIcon">
+                <i class="fa-solid fa-bell"></i>
+                <span class="badge" id="topBarNotificationBadge" style="display:none">0</span>
+            </div>
+        </div>
+    </nav>
+    <div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+    <!-- Auth Container -->
+    <div id="authContainer" style="display:flex;gap:12px;flex-direction:column;align-items:center;padding:12px 0">
+      <div class="auth-panel" id="registerPanel">
+        <div class="auth-header">Sign up with Your Real credentials</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+        <div class="auth-content">
+          <div class="input-group">
+              <input id="regName" class="input" placeholder="Real name (for internal verific. only)" type="text">
+              <i class="fa-solid fa-user"></i>
+          </div>
+          <div class="input-group">
+              <input id="regEmail" class="input" placeholder="Email Address" type="email">
+              <i class="fa-solid fa-envelope"></i>
+          </div>
+          
+          <div class="input-group"> 
+              <input id="regReferralCode" class="input" placeholder="Referral Code (Optional)" type="text" maxlength="6">
+              <i class="fa-solid fa-code"></i>
+          </div> 
+
+          <div class="input-group">
+              <input id="regPass" class="input" placeholder="Password" type="password">
+              <i class="fa-solid fa-lock"></i>
+          </div>
+          
+          <div class="term-checkbox-container" style="margin-top: 25px;">
+              <input type="checkbox" id="termsCheck" style="width:auto; margin:0" />
+              <label for="termsCheck">I agree to Online Income BD <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>..</label>
+          </div>
+
+          <button class="btn" id="btnRegister">
+              <i class="fa-solid fa-user-plus"></i> Create Account
+          </button>
+         <div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div> 
+          <div class="social-divider">
+            <span>আপনি উপরের টিক চিহ্ন দিন তাহলে আপনি অ্যাকাউন্ট ক্রিয়েট করতে পারবেন গুগল সাইন আপ দিয়ে গুগল বাটনে ক্লিক করুন তারপরে আপনার যেকোন একটা গুগল একাউন্ট সিলেক্ট করুন তাহলে আপনার একাউন্ট ক্রিয়েট হয়ে যাবে তারপর আপনি কাজ শুরু করতে পারেন 😊</span>
+          </div>
+          
+          <button class="btn btn-google" id="btnGoogleRegister">
+              <i class="fab fa-google"></i> Sign up with Google
+          </button>
+        <div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>  
+          <div id="regMsg" class="muted"></div>
+          <div id="ipWarning" class="ip-warning">
+              <i class="fa-solid fa-exclamation-triangle"></i> এই IP ঠিকানা থেকে ইতিমধ্যে ৫টি অ্যাকাউন্ট রয়েছে। প্রতিটি IP ঠিকানা থেকে সর্বোচ্চ ৫টি অ্যাকাউন্ট তৈরি করা যাবে।
+          </div>
+          <div id="referralWarning" class="referral-warning">
+              <i class="fa-solid fa-exclamation-triangle"></i> এই রেফার কোডটি আর ব্যবহার করা যাবে না। একজন ব্যবহারকারী সর্বোচ্চ ১০ জনকে রেফার করতে পারেন।
+          </div>
+          <div class="login-footer-text">Already have an account? <a href="#" id="showLogin">Log in</a></div>
+        </div>
+      </div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+      <div class="auth-panel" id="loginPanel" style="display:none">
+        <div class="auth-header">Sign in with your account</div>
+        <div class="auth-content">
+          <div class="input-group">
+              <input id="loginEmail" class="input" placeholder="Email Address" type="email">
+              <i class="fa-solid fa-envelope"></i>
+          </div>
+          <div class="input-group">
+              <input id="loginPass" class="input" placeholder="Password" type="password">
+              <i class="fa-solid fa-lock"></i>
+          </div>
+          
+          <div class="login-controls">
+              <div class="term-checkbox-container" style="margin: 0;">
+                  <input type="checkbox" id="rememberMeCheck" style="width:auto; margin:0" checked />
+                  <label for="rememberMeCheck" style="font-weight: 600;">Remember me</label>
+              </div>
+              <button class="btn" id="btnLogin">
+                  <i class="fa-solid fa-right-to-bracket"></i> Login
+              </button>
+          </div>
+
+          <div class="social-divider">
+            <span>OR</span>
+          </div>
+          
+          <button class="btn btn-google" id="btnGoogleLogin">
+              <i class="fab fa-google"></i> Sign in with Google
+          </button>
+          
+          <div id="loginMsg" class="muted"></div>
+          
+          <div class="login-link-group">
+              <div class="muted">New to Work Up Job? <a href="#" id="showRegister">Create new account</a></div>
+              <a href="#" id="forgotPasswordLink">Forgot password?</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-panel" id="forgotPanel" style="display:none">
+        <div class="auth-header">Password Recovery</div>
+        <div class="auth-content">
+          <div class="input-group">
+              <input id="resetEmail" class="input" placeholder="Email Address" type="email">
+              <i class="fa-solid fa-envelope"></i>
+          </div>
+          
+          <div style="margin-bottom: 25px;"></div> 
+          
+          <button class="btn" id="btnReset">
+              <i class="fa-solid fa-paper-plane"></i> Reset
+          </button>
+          <div id="resetMsg" class="muted"></div>
+          <div class="login-footer-text"><a href="#" id="showLoginFromForgot">Back to Login</a></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="ad-banner-container" id="adBannerTop" style="display:none;">
+      <script
+        async="async"
+        data-cfasync="false"
+        src="https://pl28226820.effectivegatecpm.com/e5f22e841f39f37c4e5108d1c92a95c9/invoke.js"
+      ></script>
+      <div id="container-e5f22e841f39f37c4e5108d1c92a95c9" style="max-width: 300px; margin: 0 auto; height: 50px;"></div>
+    </div>
+    
+    <!-- Main App Content -->
+    <div class="app" id="app" style="display:none">
+      <!-- --- NEW: Hero Balance Card --- -->
+      <div class="hero-balance-card">
+          <div class="content">
+              <h2>আপনার বর্তমান ব্যালেন্স</h2>
+              <div class="balance-amount"><i class="fa-solid fa-sack-dollar"></i> <span id="heroBalanceNum">0.0</span></div>
+              <button class="btn btn-success" id="withdrawBtnHero">
+                  <i class="fa-solid fa-wallet"></i> এখানে টাকা উত্তোলন করুন
+              </button>
+          </div>
+      </div>
+
+      <!-- ব্লক মেসেজ বক্স -->
+      <!-- Existing block-message is kept, but the new modal will override its functionality for blocking -->
+      <div class="block-message" id="blockMessage" style="display:none;">
+          <i class="fa-solid fa-ban"></i>
+          <span id="blockMessageText">আপনার অ্যাকাউন্ট ব্লক করা হয়েছে।</span>
+      </div>
+
+      <div class="ad-banner-container">
+        <script type="text/javascript"> atOptions = { 	'key' : 'a31f6440a4a178b774c075b06db0cbc5', 	'format' : 'iframe', 	'height' : 50, 	'width' : 320, 	'params' : {} }; </script> 
+        <script type="text/javascript" src="https://www.highperformanceformat.com/a31f6440a4a178b774c075b06db0cbc5/invoke.js" ></script>
+      </div>
+
+      <!-- --- NEW: Quick Actions Grid --- -->
+      <div class="quick-actions-grid">
+          <a href="profile.html" class="action-item ripple">
+              <i class="fa-solid fa-user"></i>
+              <span>প্রোফাইল</span>
+          </a>
+          <div class="action-item ripple notifications" id="quickActionNotification">
+              <i class="fa-solid fa-bell"></i>
+              <span>নোটিফিকেশন</span>
+              <span class="badge" id="quickActionNotificationBadge" style="display:none">0</span>
+          </div>
+          <a href="withdraw_history.html" class="action-item ripple history">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              <span>উত্তোলন হিস্টরি</span>
+          </a>
+          <a href="#" class="action-item ripple referral" id="quickActionReferral">
+              <i class="fa-solid fa-share-nodes"></i>
+              <span>রেফার</span>
+          </a>
+      </div>
+
+      <div class="ad-banner-container">
+        <script
+          async="async"
+          data-cfasync="false"
+          src="https://pl28226820.effectivegatecpm.com/5b23cb5726a82760ffa0b79a03ce5698/invoke.js"
+        ></script>
+        <div id="container-5b23cb5726a82760ffa0b79a03ce5698" style="max-width: 300px; margin: 0 auto; min-height: 250px;"></div>
+      </div>
+      
+      <!-- No Task List Section -->
+      
+      <!-- No Referral Section (Now a Modal) -->
+      
+      <div class="ad-banner-container">
+        <script
+          async="async"
+          data-cfasync="false"
+          src="https://pl28222948.effectivegatecpm.com/39/f1/32/39f132e0ae73dc73515d7f87909e004f.js"
+        ></script>
+      </div>
+
+    </div> <!-- End of app content -->
+    
+    <!-- --- NEW: Bottom Navigation Bar --- -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item active ripple">
+            <i class="fa-solid fa-house"></i>
+            <span>হোম</span>
+        </a>
+        <a href="task.html" class="nav-item ripple">
+            <i class="fa-solid fa-list-check"></i>
+            <span>কাজ</span>
+        </a>
+        <a href="withdraw.html" class="nav-item ripple">
+            <i class="fa-solid fa-wallet"></i>
+            <span>ওয়ালেট</span>
+        </a>
+        <a href="profile.html" class="nav-item ripple">
+            <i class="fa-solid fa-user"></i>
+            <span>প্রোফাইল</span>
+        </a>
+    </nav>
+
+    <!-- Existing Modals & Toasts -->
+    <div class="notification-panel" id="notificationPanel">
+        <div class="notification-header">
+            <span>Latest notifications</span>
+            <div>
+              <button class="read-all-btn" id="readAllBtn" style="display:none"><i class="fa-solid fa-check-double"></i> Read all</button>
+              <i class="fa-solid fa-xmark" id="closeNotification" style="font-size: 20px; cursor: pointer;"></i>
+            </div>
+        </div>
+        <div class="notification-list-container" id="notificationList">
+            <div class="empty-notification" id="emptyNotification">
+                আপনার কোন নতুন নোটিফিকেশন নেই।
+            </div>
+        </div>
+        <div class="notification-footer">
+            Note: 60 Day older Notifications will get deleted
+        </div>
+    </div>
+    
+    <div class="cream-strip" id="creamStrip">
+      <i class="fa-solid fa-circle-check"></i> আপনার ০.১ পয়েন্ট সফল!
+    </div>
+    
+    <div class="modal" id="withdrawModal">
+      <div class="ad-box">
+        <h3><i class="fa-solid fa-sack-dollar"></i> টাকা উত্তোলন</h3>
+        <p style="color:#666;font-weight:600; font-size:14px">মিনিমাম উত্তোলন: ২০ পয়েন্ট</p>
+        
+        <select id="withdrawMethod">
+          <option value="">-- উত্তোলনের পদ্ধতি নির্বাচন করুন --</option>
+          <option value="bkash">বিকাশ (bKash)</option>
+          <option value="nagad">নগদ (Nagad)</option>
+          <option value="recharge">মোবাইল রিচার্জ (Mobile Recharge)</option>
+        </select>
+
+        <input id="withdrawName" placeholder="আপনার নাম দিন" /> 
+
+        <input id="withdrawContact" placeholder="আপনার নম্বর দিন" /> 
+        
+        <div class="withdraw-controls">
+          <button class="btn" id="submitWithdraw">
+              <i class="fa-solid fa-paper-plane"></i> রিকোয়েস্ট পাঠান
+          </button>
+          <button class="btn" id="closeWithdraw">
+              <i class="fa-solid fa-ban"></i> বাতিল
+          </button>
+        </div>
+        <div id="withdrawMsg"></div>
+      </div>
+    </div>
+
+    <!-- --- NEW: Referral Modal --- -->
+    <div class="modal" id="referralModal">
+        <div class="ad-box">
+            <h3>
+                <i class="fa-solid fa-people-group"></i> রেফার করে আয় করুন
+            </h3>
+            <p>
+                আপনার রেফার কোড: 
+                <span id="modalReferralCode">Loading...</span>
+                <textarea id="tempReferralCodeModal" style="position: absolute; left: -9999px; height: 1px; width: 1px;"></textarea>
+            </p>
+            <div class="referral-stats">
+                <span>আপনি রেফার করেছেন: <span id="modalReferralCount" class="referral-count">0</span>/10 জন</span>
+            </div>
+            <div class="referral-controls">
+                <button class="btn" id="copyReferralCodeModalBtn">
+                    <i class="fa-solid fa-copy"></i> রেফার কোড কপি করুন 
+                </button>
+                <button class="btn" id="closeReferralModal">
+                    <i class="fa-solid fa-ban"></i> বাতিল
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- --- NEW: Block Account Modal --- -->
+    <div class="modal" id="blockAccountModal">
+      <div class="ad-box"> <!-- Reuse ad-box style for modal content -->
+        <h3 style="color: var(--danger);"><i class="fa-solid fa-ban"></i> আপনার অ্যাকাউন্ট ব্লক করা হয়েছে!</h3>
+        <p id="blockAccountMessage" style="font-weight: 600; color: var(--text-dark); margin-bottom: 20px;">
+          আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে। বিস্তারিত জানতে এডমিনের সাথে যোগাযোগ করুন।
+        </p>
+        <button class="btn btn-whatsapp" id="whatsappSupportBtn" style="margin-top: 15px;">
+            <i class="fab fa-whatsapp"></i> লাইভ সাপোর্ট (WhatsApp)
+        </button>
+        <!-- No close button here, as it's meant to be persistent -->
+      </div>
+    </div>
+
+    <!-- --- NEW: Loader Overlay for WhatsApp Ad (inside app-container to ensure it's limited to max-width) --- -->
+    <div class="loader-overlay hidden" id="whatsappAdLoaderOverlay">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">বিজ্ঞাপন লোড হচ্ছে... অনুগ্রহ করে অপেক্ষা করুন</div>
+        <div class="loader-timer" id="whatsappAdLoaderTimer">5</div>
+    </div>
+
+  </div>
+
+  <script>
+  /**************
+   * IMPORTANT *
+   * Replace the firebaseConfig object below with your project's config from Firebase Console.
+   **************/
+  const firebaseConfig = {
+        apiKey: "AIzaSyD2ijPBMVDCrUwBb1kECnkbxkM9RSU-t-4",
+  authDomain: "online-income-bd-63ff7.firebaseapp.com",
+  databaseURL: "https://online-income-bd-63ff7-default-rtdb.firebaseio.com",
+  projectId: "online-income-bd-63ff7",
+  storageBucket: "online-income-bd-63ff7.firebasestorage.app",
+  messagingSenderId: "557996225532",
+  appId: "1:557996225532:web:9a366dc12dc48ac51db879",
+  measurementId: "G-H45LT1MH4C"
+};
+  // Initialize Firebase
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.database();
+  const storage = firebase.storage();
+
+  // Set up Google Auth Provider
+  const googleProvider = new firebase.auth.GoogleAuthProvider();
+
+  // UI Elements
+  const registerPanel = document.getElementById('registerPanel');
+  const loginPanel = document.getElementById('loginPanel');
+  const forgotPanel = document.getElementById('forgotPanel');
+  const authContainer = document.getElementById('authContainer');
+  const appEl = document.getElementById('app');
+
+  // NEW UI Elements
+  const topBarLeft = document.getElementById('topBarLeft');
+  const topBarRight = document.getElementById('topBarRight');
+  const bottomNav = document.querySelector('.bottom-nav');
+
+  const topBarProfileAvatar = document.getElementById('topBarProfileAvatar');
+  const topBarAvatarText = document.getElementById('topBarAvatarText');
+  const topBarNotificationIcon = document.getElementById('topBarNotificationIcon');
+  const topBarNotificationBadge = document.getElementById('topBarNotificationBadge');
+  const heroBalanceNum = document.getElementById('heroBalanceNum');
+  const withdrawBtnHero = document.getElementById('withdrawBtnHero');
+  const quickActionNotification = document.getElementById('quickActionNotification');
+  const quickActionNotificationBadge = document.getElementById('quickActionNotificationBadge');
+  const quickActionReferral = document.getElementById('quickActionReferral');
+  
+  const creamStrip = document.getElementById('creamStrip');
+  const welcomeMessageEl = document.getElementById('welcomeMessage');
+
+  const withdrawModal = document.getElementById('withdrawModal');
+  const closeWithdraw = document.getElementById('closeWithdraw');
+  const submitWithdraw = document.getElementById('submitWithdraw');
+  const withdrawMethodEl = document.getElementById('withdrawMethod');
+  const withdrawNameEl = document.getElementById('withdrawName');
+  const withdrawContactEl = document.getElementById('withdrawContact');
+  const withdrawMsg = document.getElementById('withdrawMsg');
+  
+  // NEW Referral Modal Elements
+  const referralModal = document.getElementById('referralModal');
+  const modalReferralCode = document.getElementById('modalReferralCode');
+  const tempReferralCodeModal = document.getElementById('tempReferralCodeModal');
+  const modalReferralCount = document.getElementById('modalReferralCount');
+  const copyReferralCodeModalBtn = document.getElementById('copyReferralCodeModalBtn');
+  const closeReferralModal = document.getElementById('closeReferralModal');
+
+  // NEW Block Account Modal Elements
+  const blockAccountModal = document.getElementById('blockAccountModal');
+  const blockAccountMessageEl = document.getElementById('blockAccountMessage');
+  const whatsappSupportBtn = document.getElementById('whatsappSupportBtn');
+  const whatsappAdLoaderOverlay = document.getElementById('whatsappAdLoaderOverlay'); // New WhatsApp ad loader
+  const whatsappAdLoaderTimer = document.getElementById('whatsappAdLoaderTimer'); // New WhatsApp ad timer
+
+  // Notification Elements
+  const notificationPanel = document.getElementById('notificationPanel');
+  const closeNotification = document.getElementById('closeNotification');
+  const notificationList = document.getElementById('notificationList');
+  const emptyNotification = document.getElementById('emptyNotification');
+  const readAllBtn = document.getElementById('readAllBtn');
+  
+  // Block Message Elements (old, now handled by blockAccountModal)
+  const blockMessageEl = document.getElementById('blockMessage'); // This old element is hidden now.
+  const blockMessageTextEl = document.getElementById('blockMessageText'); // This old element is hidden now.
+  
+  // Elements for Auth and Errors
+  const regMsg = document.getElementById('regMsg');
+  const loginMsg = document.getElementById('loginMsg');
+  const resetEmailEl = document.getElementById('resetEmail');
+  const btnReset = document.getElementById('btnReset');
+  const resetMsg = document.getElementById('resetMsg');
+  const ipWarning = document.getElementById('ipWarning');
+  const referralWarning = document.getElementById('referralWarning');
+  
+  // Elements for Referral (now handled by modal)
+  const regReferralCodeEl = document.getElementById('regReferralCode');
+  
+  // Ad Elements
+  const adBannerTop = document.getElementById('adBannerTop'); 
+  
+  // Custom Variable for Progress Bar (no longer visible on main page)
+  let targetTasks = 20; 
+  
+  const MIN_WITHDRAW_POINTS = 20; 
+  const MAX_REFERRALS = 10; 
+  const MAX_ACCOUNTS_PER_IP = 5; 
+
+  // --- IP ADDRESS TRACKING ---
+  let userIP = null;
+  
+  // Function to get user IP address
+  async function getUserIP() {
+    try {
+      const response = await fetch('https://api.ipify.org?format=json');
+      const data = await response.json();
+      return data.ip;
+    } catch (error) {
+      console.error('Error fetching IP address:', error);
+      try {
+        const response = await fetch('https://ipapi.co/json/');
+        const data = await response.json();
+        return data.ip;
+      } catch (fallbackError) {
+        console.error('Fallback IP service also failed:', fallbackError);
+        return null;
+      }
+    }
+  }
+  
+  // Check how many accounts already exist for this IP
+  async function getIPAccountCount(ip) {
+    if (!ip) return 0;
+    
+    try {
+      const snapshot = await db.ref('users').orderByChild('ipAddress').equalTo(ip).once('value');
+      if (!snapshot.exists()) {
+        return 0;
+      }
+      
+      let count = 0;
+      snapshot.forEach(() => {
+        count++;
+      });
+      
+      return count;
+    } catch (error) {
+      console.error('Error checking IP count:', error);
+      return 0;
+    }
+  }
+  
+  // Get IP address on page load
+  document.addEventListener('DOMContentLoaded', async () => {
+    userIP = await getUserIP();
+    console.log('User IP:', userIP);
+  });
+  // ------------------------------
+
+  // --- REFERRAL LIMIT CHECK ---
+  async function checkReferralLimit(referralCode) {
+    if (!referralCode || referralCode.length !== 6) return { valid: false, message: "Invalid referral code" };
+    
+    try {
+      const snapshot = await db.ref('users')
+          .orderByChild('referralCode')
+          .equalTo(referralCode)
+          .limitToFirst(1)
+          .once('value');
+      
+      if (!snapshot.exists()) {
+        return { valid: false, message: "Referral code does not exist" };
+      }
+      
+      const referrerData = Object.values(snapshot.val())[0];
+      const referralCount = referrerData.referralCount || 0;
+      
+      if (referralCount >= MAX_REFERRALS) {
+        return { valid: false, message: `This referral code has reached its maximum limit of ${MAX_REFERRALS} referrals` };
+      }
+      
+      return { valid: true, referrerUid: Object.keys(snapshot.val())[0] };
+    } catch (error) {
+      console.error('Error checking referral limit:', error);
+      return { valid: false, message: "Error checking referral code" };
+    }
+  }
+  // ----------------------------
+                       
+  // --- UTILITY FUNCTIONS ---
+  function getStartOfDay() {
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    return now.getTime();
+  }
+  
+  function timeAgo(timestamp) {
+    const now = Date.now();
+    const seconds = Math.floor((now - timestamp) / 1000);
+
+    if (seconds < 60) return `${seconds} সেকেন্ড আগে`;
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes} মিনিট আগে`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours} ঘণ্টা আগে`;
+    const days = Math.floor(hours / 24);
+    if (days < 60) return `${days} দিন আগে`;
+    
+    const date = new Date(timestamp);
+    return date.toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  // --- PROGRESS RING FUNCTION (No longer needed directly on this page) ---
+  function updateProgressRing(currentCount, target) {
+    // This function is no longer called or needed as the task progress UI has been removed.
+  }
+  // ------------------------------
+  
+  // --- REFERRAL LOGIC ---
+  function addReferralPoint(referralCode, newUserName) {
+    if (!referralCode || referralCode.length !== 6) return;
+    const newcomerName = newUserName || 'একজন নতুন ইউজার'; 
+
+    // Find referrer by their code
+    db.ref('users')
+        .orderByChild('referralCode')
+        .equalTo(referralCode)
+        .limitToFirst(1)
+        .once('value', snapshot => {
+            if (snapshot.exists()) {
+                const referrerUid = Object.keys(snapshot.val())[0];
+                const referrerRef = db.ref('users/' + referrerUid);
+                
+                // Add 1.0 point to referrer and increment referral count
+                referrerRef.transaction(currentData => {
+                    if (currentData) {
+                        currentData.points = (currentData.points || 0.0) + 1.0; 
+                        currentData.referralCount = (currentData.referralCount || 0) + 1;
+                    }
+                    return currentData;
+                }).then(() => {
+                    // Send notification with the new user's name
+                    db.ref(`user_notifications/${referrerUid}`).push({
+                        message: `অভিনন্দন! ${newcomerName} আপনার রেফারেল কোড ব্যবহার করে জয়েন করেছে। আপনার অ্যাকাউন্টে ১.০ পয়েন্ট যোগ করা হয়েছে।`,
+                        timestamp: firebase.database.ServerValue.TIMESTAMP,
+                        read: false
+                    });
+                });
+            }
+        });
+  }
+
+  // --- NOTIFICATION DISPLAY/HANDLING FUNCTIONS ---
+  function renderNotifications(notifications) {
+      notificationList.innerHTML = '';
+      const allNotifications = Object.keys(notifications).map(key => ({ 
+          id: key, 
+          ...notifications[key] 
+      })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)); 
+
+      let unreadCount = 0;
+      
+      if (allNotifications.length === 0) {
+          notificationList.appendChild(emptyNotification);
+          readAllBtn.style.display = 'none';
+          topBarNotificationBadge.style.display = 'none';
+          quickActionNotificationBadge.style.display = 'none';
+          return;
+      } else {
+          if (notificationList.contains(emptyNotification)) {
+              notificationList.removeChild(emptyNotification);
+          }
+      }
+      
+      allNotifications.forEach(note => {
+          if (!note.read) {
+              unreadCount++;
+          }
+          
+          const item = document.createElement('div');
+          item.className = `notification-item ${note.read ? '' : 'unread'}`;
+          item.dataset.id = note.id; 
+
+          item.innerHTML = `
+              <div class="notification-bell"><i class="fa-solid fa-bell"></i></div>
+              <div class="notification-content">
+                  <span class="notification-message">${note.message}</span>
+                  <span class="notification-time">${timeAgo(note.timestamp || Date.now())}</span>
+              </div>
+          `;
+          
+          item.addEventListener('click', () => markNotificationAsRead(note.id));
+
+          notificationList.appendChild(item);
+      });
+      
+      if (unreadCount > 0) {
+          topBarNotificationBadge.textContent = unreadCount;
+          topBarNotificationBadge.style.display = 'flex';
+          quickActionNotificationBadge.textContent = unreadCount;
+          quickActionNotificationBadge.style.display = 'flex';
+          readAllBtn.style.display = 'inline-flex';
+      } else {
+          topBarNotificationBadge.style.display = 'none';
+          quickActionNotificationBadge.style.display = 'none';
+          readAllBtn.style.display = 'none';
+      }
+      
+      if (allNotifications.length === 0) {
+          notificationList.appendChild(emptyNotification);
+      }
+  }
+
+  function markNotificationAsRead(id) {
+      if (!auth.currentUser || !userNotificationsRef) return;
+      userNotificationsRef.child(id).update({ read: true });
+      const item = document.querySelector(`.notification-item[data-id="${id}"]`);
+      if(item) {
+          item.classList.remove('unread');
+          item.style.fontWeight = '400'; 
+      }
+  }
+
+  readAllBtn.addEventListener('click', () => {
+      if (!auth.currentUser || !userNotificationsRef) return;
+      const updates = {};
+      
+      userNotificationsRef.once('value', snapshot => {
+          snapshot.forEach(child => {
+              if (!child.val().read) {
+                  updates[child.key + '/read'] = true;
+              }
+          });
+          
+          if (Object.keys(updates).length > 0) {
+              userNotificationsRef.update(updates);
+          }
+          notificationPanel.classList.remove('open');
+      });
+  });
+  
+  // Notification Icon now just toggles the panel
+  topBarNotificationIcon.addEventListener('click', (e) => {
+      e.stopPropagation(); 
+      notificationPanel.classList.toggle('open');
+  });
+
+  quickActionNotification.addEventListener('click', (e) => {
+    e.stopPropagation();
+    notificationPanel.classList.toggle('open');
+  });
+
+  closeNotification.addEventListener('click', () => {
+      notificationPanel.classList.remove('open');
+  });
+  
+  document.addEventListener('click', (e) => {
+    if (notificationPanel.classList.contains('open') && 
+        !notificationPanel.contains(e.target) && 
+        !topBarNotificationIcon.contains(e.target) &&
+        !quickActionNotification.contains(e.target)) {
+        notificationPanel.classList.remove('open');
+    }
+  });
+  
+  // --- DYNAMIC COLOR & SETTINGS FUNCTIONS ---
+  function updateColorTheme(colors) {
+      if (!colors) return;
+      const root = document.documentElement;
+      const colorMap = {
+          primary: '--primary',
+          secondary: '--secondary',
+          accent: '--accent',
+          success: '--success',
+          text_light: '--text-light',
+          card_bg: '--card-bg',
+          shadow_color: '--shadow-color',
+          workup_green: '--workup-green',
+          workup_blue: '--workup-blue',
+          dark_bg: '--dark-bg',
+          bell_color: '--bell_color'
+      };
+
+      for (const key in colorMap) {
+          if (colors[key] && typeof colors[key] === 'string' && colors[key].trim() !== '') {
+              let colorValue = colors[key].trim();
+              if (colorValue.length === 6 && !colorValue.startsWith('#')) {
+                colorValue = '#' + colorValue; 
+              }
+              root.style.setProperty(colorMap[key], colorValue);
+          }
+      }
+  }
+
+  db.ref('settings/daily_task_goal').set(20);
+  
+  db.ref('settings/color_theme').on('value', snap => {
+    const colors = snap.val();
+    if (colors && typeof colors === 'object') {
+      updateColorTheme(colors);
+    } 
+  });
+
+  db.ref('settings/daily_task_goal').on('value', snap => {
+    const goal = snap.val();
+    if (typeof goal === 'number' && goal > 0) {
+      targetTasks = goal;
+    } else {
+      targetTasks = 20; 
+    }
+    if (auth.currentUser && currentUserRef) {
+        currentUserRef.once('value').then(snap => {
+             const data = snap.val() || {points:0, todayCount:0};
+        });
+    }
+  });
+
+  db.ref('settings/welcome_message').on('value', snap => {
+    const message = snap.val();
+    if (message && welcomeMessageEl) {
+      welcomeMessageEl.textContent = message; 
+    } else if (welcomeMessageEl) {
+       // welcomeMessageEl.textContent = 'কাজ করে টাকা আয় করুন — আমাদের ওয়েবসাইটে স্বাগতম!';
+    }
+  });
+  
+  // --- AUTH AND MAIN APP LOGIC ---
+  
+  // Auth Panel Toggles
+  document.getElementById('showLogin').addEventListener('click', (e) => { 
+      e.preventDefault(); 
+      registerPanel.style.display='none'; 
+      loginPanel.style.display='block'; 
+      forgotPanel.style.display='none'; 
+      loginMsg.textContent=''; 
+  });
+  
+  document.getElementById('showRegister').addEventListener('click', (e) => { 
+      e.preventDefault(); 
+      registerPanel.style.display='block'; 
+      loginPanel.style.display='none'; 
+      forgotPanel.style.display='none'; 
+      regMsg.textContent=''; 
+  });
+
+  document.getElementById('forgotPasswordLink').addEventListener('click', (e) => { 
+      e.preventDefault(); 
+      loginPanel.style.display='none'; 
+      registerPanel.style.display='none';
+      forgotPanel.style.display='block'; 
+      resetMsg.textContent = ''; 
+      resetEmailEl.value = '';
+  });
+
+  document.getElementById('showLoginFromForgot').addEventListener('click', (e) => { 
+      e.preventDefault(); 
+      forgotPanel.style.display='none'; 
+      loginPanel.style.display='block'; 
+      loginMsg.textContent=''; 
+  });
+
+  // 1. Registration
+  document.getElementById('btnRegister').addEventListener('click', async ()=>{
+      const name = document.getElementById('regName').value.trim(); 
+      const email = document.getElementById('regEmail').value.trim();
+      const pass = document.getElementById('regPass').value.trim();
+      const termsChecked = document.getElementById('termsCheck').checked; 
+      
+      const invitedByCode = regReferralCodeEl.value.trim().toUpperCase(); 
+      
+      regMsg.textContent='';
+      ipWarning.classList.remove('show');
+      referralWarning.classList.remove('show');
+      
+      if(!name || !email || !pass){ regMsg.textContent='সমস্ত ফিল্ড পূরণ করুন'; return; }
+      if(pass.length < 6){ regMsg.textContent='পাসওয়ার্ড কমপক্ষে 6 অক্ষর হওয়া উচিত'; return; }
+      if(!termsChecked){ regMsg.textContent='অনুগ্রহ করে Terms of Service এ সম্মতি দিন'; return; } 
+      
+      if (!userIP) {
+        userIP = await getUserIP();
+      }
+      
+      if (userIP) {
+        const ipAccountCount = await getIPAccountCount(userIP);
+        if (ipAccountCount >= MAX_ACCOUNTS_PER_IP) {
+          ipWarning.classList.add('show');
+          return;
+        }
+      }
+      
+      if (invitedByCode) {
+        const referralCheck = await checkReferralLimit(invitedByCode);
+        if (!referralCheck.valid) {
+          referralWarning.classList.add('show');
+          return;
+        }
+      }
+
+      auth.createUserWithEmailAndPassword(email, pass).then((cred)=>{
+        const uid = cred.user.uid;
+        const referralCode = uid.substring(0, 6).toUpperCase(); 
+
+        db.ref('users/' + uid).set({ 
+          points: 0.0, 
+          todayCount: 0, 
+          email: email, 
+          name: name, 
+          lastReset: getStartOfDay(),
+          referralCode: referralCode, 
+          invitedBy: invitedByCode || '', 
+          ipAddress: userIP || 'unknown',
+          referralCount: 0, 
+          isBlocked: false, 
+          blockMessage: '' 
+        }).then(()=>{
+           cred.user.updateProfile({ displayName: name });
+           
+           if (invitedByCode) {
+               addReferralPoint(invitedByCode, name);
+           }
+        });
+      }).catch(err=>{ 
+        if(err.code === 'auth/email-already-in-use'){
+            regMsg.textContent = 'এই ইমেলটি আগে থেকেই নিবন্ধিত। লগইন করুন।';
+        } else if(err.code === 'auth/invalid-email'){
+            regMsg.textContent = 'ইমেল ফরম্যাটটি সঠিক নয়।';
+        } else if (err.message) {
+            regMsg.textContent = 'অ্যাকাউন্ট তৈরি করার সময় একটি ত্রুটি হয়েছে: ' + err.message;
+        } else {
+            regMsg.textContent = 'অ্যাকাউন্ট তৈরি করার সময় একটি অজানা ত্রুটি হয়েছে।';
+        }
+      });
+  });
+
+  // 2. Login
+  document.getElementById('btnLogin').addEventListener('click', ()=>{
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+      loginMsg.textContent='';
+      if(!email || !pass){ loginMsg.textContent='ইমেইল এবং পাসওয়ার্ড দিন'; return; }
+      
+      auth.signInWithEmailAndPassword(email, pass).catch(err=>{ 
+          if(err.code === 'auth/wrong-password') { 
+              loginMsg.textContent = 'আপনার পাসওয়ার্ডটি ভুল হয়েছে';
+          } 
+          else if (err.code === 'auth/user-not-found') {
+              loginMsg.textContent = 'আপনার ইমেলটি ভুল হয়েছে। এই ইমেল দিয়ে কোনো অ্যাকাউন্ট পাওয়া যায়নি।';
+          }
+          else if (err.code === 'auth/invalid-email' || err.code === 'auth/invalid-credential') {
+              loginMsg.textContent = 'আপনার লগইন তথ্য সঠিক নয়। ইমেল বা পাসওয়ার্ড ভুল হয়েছে।';
+          }
+          else {
+              loginMsg.textContent = 'লগইন করার সময় একটি অজানা ত্রুটি হয়েছে। পুনরায় চেষ্টা করুন।'; 
+              console.error('Firebase Login Error:', err);
+          }
+      });
+  });
+
+  // 3. Password Reset
+  btnReset.addEventListener('click', ()=>{
+      const email = resetEmailEl.value.trim();
+      resetMsg.textContent='';
+      
+      if(!email){ resetMsg.textContent='অনুগ্রহ করে ইমেল অ্যাড্রেস দিন'; return; }
+
+      auth.sendPasswordResetEmail(email).then(()=>{
+        resetMsg.style.color='green';
+        resetMsg.textContent = '✅ পাসওয়ার্ড রিসেট লিংক আপনার ইমেলে পাঠানো হয়েছে। স্প্যাম ফোল্ডার চেক করুন।';
+        
+        setTimeout(() => {
+            forgotPanel.style.display = 'none';
+            loginPanel.style.display = 'block';
+            resetMsg.style.color='#d32f2f'; 
+        }, 3000); 
+      }).catch(err=>{ 
+        resetMsg.style.color='#d32f2f';
+        if(err.code === 'auth/user-not-found'){
+          resetMsg.textContent = 'এই ইমেল অ্যাড্রেসটি নিবন্ধিত নয়।';
+        } else {
+          resetMsg.textContent = err.message;
+        }
+      });
+  });
+
+  // Google Sign In/Register Functions
+  document.getElementById('btnGoogleLogin').addEventListener('click', () => {
+    auth.signInWithPopup(googleProvider)
+      .then((result) => {
+        const token = result.credential.accessToken;
+        const user = result.user;
+        
+        db.ref('users/' + user.uid).once('value').then((snapshot) => {
+          if (!snapshot.exists()) {
+            const referralCode = user.uid.substring(0, 6).toUpperCase();
+            
+            db.ref('users/' + user.uid).set({
+              points: 0.0,
+              todayCount: 0,
+              email: user.email,
+              name: user.displayName || 'Google User',
+              lastReset: getStartOfDay(),
+              referralCode: referralCode,
+              invitedBy: '',
+              ipAddress: userIP || 'unknown',
+              referralCount: 0,
+              isBlocked: false,
+              blockMessage: '',
+              isGoogleUser: true
+            });
+          }
+        });
+      })
+      .catch((error) => {
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        loginMsg.textContent = 'Google লগইন ব্যর্থ হয়েছে: ' + errorMessage;
+        console.error('Google Sign In Error:', error);
+      });
+  });
+
+  document.getElementById('btnGoogleRegister').addEventListener('click', async () => {
+    const invitedByCode = regReferralCodeEl.value.trim().toUpperCase();
+    const termsChecked = document.getElementById('termsCheck').checked;
+    
+    regMsg.textContent='';
+    ipWarning.classList.remove('show');
+    referralWarning.classList.remove('show');
+    
+    if(!termsChecked){ 
+      regMsg.textContent='অনুগ্রহ করে Terms of Service এ সম্মতি দিন'; 
+      return; 
+    } 
+    
+    if (!userIP) {
+      userIP = await getUserIP();
+    }
+    
+    if (userIP) {
+      const ipAccountCount = await getIPAccountCount(userIP);
+      if (ipAccountCount >= MAX_ACCOUNTS_PER_IP) {
+        ipWarning.classList.add('show');
+        return;
+      }
+    }
+    
+    if (invitedByCode) {
+      const referralCheck = await checkReferralLimit(invitedByCode);
+      if (!referralCheck.valid) {
+        referralWarning.classList.add('show');
+        return;
+      }
+    }
+    
+    auth.signInWithPopup(googleProvider)
+      .then((result) => {
+        const token = result.credential.accessToken;
+        const user = result.user;
+        
+        db.ref('users/' + user.uid).once('value').then((snapshot) => {
+          if (!snapshot.exists()) {
+            const referralCode = user.uid.substring(0, 6).toUpperCase();
+            
+            db.ref('users/' + user.uid).set({
+              points: 0.0,
+              todayCount: 0,
+              email: user.email,
+              name: user.displayName || 'Google User',
+              lastReset: getStartOfDay(),
+              referralCode: referralCode,
+              invitedBy: invitedByCode || '',
+              ipAddress: userIP || 'unknown',
+              referralCount: 0,
+              isBlocked: false,
+              blockMessage: '',
+              isGoogleUser: true
+            }).then(() => {
+              if (invitedByCode) {
+                addReferralPoint(invitedByCode, user.displayName || 'Google User');
+              }
+              saveFCMTokenForUser(user.uid);
+            });
+          } else {
+            regMsg.textContent = 'এই Google অ্যাকাউন্ট দিয়ে ইতিমধ্যে নিবন্ধিত। লগইন করা হচ্ছে...';
+            saveFCMTokenForUser(user.uid);
+          }
+        });
+      })
+      .catch((error) => {
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        regMsg.textContent = 'Google রেজিস্ট্রেশন ব্যর্থ হয়েছে: ' + errorMessage;
+        console.error('Google Sign Up Error:', error);
+      });
+  });
+
+  // COPY FUNCTION with FALLBACK
+  function copyTextToClipboard(textToCopy) {
+      if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(textToCopy);
+      } 
+      
+      try {
+          // Use the modal's hidden textarea for copying
+          tempReferralCodeModal.value = textToCopy;
+          tempReferralCodeModal.select();
+          tempReferralCodeModal.setSelectionRange(0, 99999); 
+          const success = document.execCommand('copy');
+          tempReferralCodeModal.value = ''; // Clear textarea after copying
+          if (success) {
+              return Promise.resolve();
+          } else {
+              return Promise.reject(new Error("ExecCommand failed to copy."));
+          }
+      } catch (err) {
+          return Promise.reject(err);
+      }
+  }
+
+  // Auth state listener
+  let currentUserRef = null;
+  let userNotificationsRef = null; 
+  auth.onAuthStateChanged(user => {
+    if(user){
+      // USER IS LOGGED IN
+      authContainer.style.display='none';
+      appEl.style.display='block';
+      adBannerTop.style.display='flex'; 
+      bottomNav.style.display = 'flex'; // Show bottom nav
+      topBarLeft.style.display = 'flex'; // Show avatar
+      topBarRight.style.display = 'flex'; // Show notification icon
+      
+      const uid = user.uid;
+      currentUserRef = db.ref('users/' + uid);
+      userNotificationsRef = db.ref(`user_notifications/${uid}`); 
+      
+      currentUserRef.on('value', snap => { // Use 'on' for real-time updates for block status
+        const data = snap.val() || {points:0.0, todayCount:0, lastReset: 0, referralCode: 'N/A', isBlocked: false, blockMessage: ''};
+        const startOfDay = getStartOfDay();
+        
+        // Block Account Logic
+        const isBlocked = data.isBlocked || false;
+        const blockMessage = data.blockMessage || '';
+        
+        if (isBlocked) {
+            blockAccountMessageEl.textContent = blockMessage || 'আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে। বিস্তারিত জানতে এডমিনের সাথে যোগাযোগ করুন।';
+            blockAccountModal.classList.add('active'); // Show the modal
+            appEl.style.filter = 'grayscale(100%)'; // Optional: visually indicate block
+            appEl.style.pointerEvents = 'none'; // Disable all interactions with the main app
+            bottomNav.style.pointerEvents = 'none'; // Disable bottom nav
+            topBarLeft.style.pointerEvents = 'none'; // Disable top bar elements
+            topBarRight.style.pointerEvents = 'none';
+            
+            // Ensure other modals are closed if blocked
+            if(notificationPanel.classList.contains('open')) notificationPanel.classList.remove('open');
+            if(referralModal.classList.contains('active')) referralModal.classList.remove('active');
+            if(withdrawModal.classList.contains('active')) withdrawModal.classList.remove('active'); // Close withdraw modal too
+
+            // Also ensure core app functionality is disabled
+            withdrawBtnHero.disabled = true;
+
+        } else {
+            blockAccountModal.classList.remove('active'); // Hide the modal
+            appEl.style.filter = 'none'; // Reset visual effect
+            appEl.style.pointerEvents = 'auto'; // Re-enable interactions
+            bottomNav.style.pointerEvents = 'auto';
+            topBarLeft.style.pointerEvents = 'auto';
+            topBarRight.style.pointerEvents = 'auto';
+
+            // Re-enable app functionality if not blocked
+            withdrawBtnHero.disabled = false;
+        }
+
+        if(!snap.exists() || !data.lastReset) {
+            const newReferralCode = uid.substring(0, 6).toUpperCase();
+            currentUserRef.set({ 
+                points: 0.0, 
+                todayCount: 0, 
+                email: user.email, 
+                name: user.displayName || '', 
+                lastReset: startOfDay,
+                referralCode: newReferralCode, 
+                invitedBy: '',
+                ipAddress: userIP || 'unknown',
+                referralCount: 0, 
+                isBlocked: false, 
+                blockMessage: '' 
+            });
+        } else if (data.lastReset < startOfDay) {
+          currentUserRef.update({ todayCount: 0, lastReset: startOfDay });
+        }
+        
+        // Update referral code and count in modal
+        modalReferralCode.textContent = data.referralCode || uid.substring(0, 6).toUpperCase();
+        modalReferralCount.textContent = data.referralCount || 0;
+        
+        const userName = data.name || 'User';
+        const firstLetter = userName.charAt(0).toUpperCase();
+        
+        // Update top bar avatar
+        if (data.profileImage) {
+            topBarProfileAvatar.style.backgroundImage = `url(${data.profileImage})`;
+            topBarAvatarText.style.display = 'none';
+        } else {
+            topBarProfileAvatar.style.backgroundImage = '';
+            topBarAvatarText.style.display = 'flex';
+            topBarAvatarText.textContent = firstLetter;
+        }
+
+        heroBalanceNum.textContent = (data.points || 0.0).toFixed(1); // Update hero balance
+      });
+      
+      userNotificationsRef.orderByChild('timestamp').limitToLast(20).on('value', snap => {
+          const notifications = snap.val() || {};
+          renderNotifications(notifications);
+          
+          const sixtyDaysAgo = Date.now() - (60 * 24 * 60 * 60 * 1000);
+          const updates = {};
+          snap.forEach(child => {
+              if ((child.val().timestamp || 0) < sixtyDaysAgo) {
+                  updates[child.key] = null;
+              }
+          });
+          
+          if (Object.keys(updates).length > 0) {
+             userNotificationsRef.update(updates).catch(console.error);
+          }
+      });
+      
+      addPointOnTaskComplete(); 
+      saveFCMTokenForUser(user.uid);
+      
+    } else {
+      // USER IS LOGGED OUT
+      authContainer.style.display='flex';
+      appEl.style.display='none';
+      adBannerTop.style.display='none'; 
+      bottomNav.style.display = 'none'; // Hide bottom nav when logged out
+      topBarLeft.style.display = 'none'; // Hide avatar when logged out
+      topBarRight.style.display = 'none'; // Hide notification icon when logged out
+      
+      // Ensure block modal is hidden if logged out
+      blockAccountModal.classList.remove('active');
+      appEl.style.filter = 'none'; 
+      appEl.style.pointerEvents = 'auto'; 
+      
+      if(currentUserRef) currentUserRef.off();
+      if(userNotificationsRef) userNotificationsRef.off(); 
+      currentUserRef = null;
+      userNotificationsRef = null;
+      notificationPanel.classList.remove('open'); 
+      if(referralModal.classList.contains('active')) referralModal.classList.remove('active'); 
+      if(withdrawModal.classList.contains('active')) withdrawModal.classList.remove('active'); // Close withdraw modal too
+      if(whatsappAdLoaderOverlay.classList.contains('active')) whatsappAdLoaderOverlay.classList.add('hidden'); // Hide WhatsApp ad loader
+
+      // These elements are no longer present on the logged-out view, but keeping their state resets for consistency.
+    }
+  });
+
+  function showCream(){creamStrip.classList.add('show');setTimeout(()=>creamStrip.classList.remove('show'),2600)}
+  
+  // URL চেক করে কাজ সম্পন্ন হলে পয়েন্ট যোগের লজিক (If this logic is only for 'watch ads', it might not be needed here)
+  function addPointOnTaskComplete() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const taskCompleted = urlParams.get('task_completed');
+    
+    if (taskCompleted === 'true' && auth.currentUser && currentUserRef) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        
+        currentUserRef.transaction(currentData => {
+            const data = currentData || { points: 0.0, todayCount: 0, lastReset: getStartOfDay() };
+            
+            const startOfDay = getStartOfDay();
+            if (data.lastReset < startOfDay) {
+                data.todayCount = 0;
+                data.lastReset = startOfDay;
+            }
+
+            // Check if points are added for 'task_completed' even without explicit task UI
+            // This might still be relevant if ad-view.html sends this parameter
+            data.points = (data.points || 0.0) + 0.1; 
+            data.todayCount = (data.todayCount || 0) + 1; // Assuming todayCount is still tracked
+            
+            return data; 
+        }).then(result => {
+            if (result.committed) {
+                showCream(); 
+                if (result.snapshot.val()) {
+                     heroBalanceNum.textContent = (result.snapshot.val().points || 0.0).toFixed(1);
+                }
+            }
+        }).catch(error => {
+            console.error("Task Complete Transaction failed:", error);
+        });
+    }
+  }
+
+  // WITHDRAW LOGIC (from Hero Card)
+  withdrawBtnHero.addEventListener('click', ()=>{
+    if(!currentUserRef) return alert('প্রথমে লগইন করুন');
+    window.location.href = 'withdraw.html'; 
+  });
+
+  // Logout (no longer a button on this page, handled by profile.html or a dedicated button there)
+  // document.getElementById('btnLogout').addEventListener('click', ()=> {
+  //   auth.signOut();
+  // });
+
+  // Ripple effect for clickable elements
+  document.querySelectorAll('.ripple').forEach(button => {
+    button.addEventListener('click', function(e) {
+        let x = e.clientX - e.target.offsetLeft;
+        let y = e.clientY - e.target.offsetTop;
+        
+        let ripple = document.createElement('span');
+        ripple.classList.add('ripple-effect'); // Add class for specific ripple styling if needed
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        this.appendChild(ripple);
+        
+        ripple.addEventListener('animationend', function() {
+            this.remove();
+        });
+    });
+  });
+
+  // Quick Action Referral button - opens modal
+  quickActionReferral.addEventListener('click', () => {
+      if (!auth.currentUser) {
+          alert('রেফারেল কোড দেখতে অনুগ্রহ করে লগইন করুন।');
+          return;
+      }
+      referralModal.classList.add('active');
+  });
+
+  // Close Referral Modal
+  closeReferralModal.addEventListener('click', () => {
+      referralModal.classList.remove('active');
+  });
+
+  // Copy Referral Code from Modal
+  copyReferralCodeModalBtn.addEventListener('click', () => {
+      const code = modalReferralCode.textContent;
+      if(code === 'Loading...' || !code) {
+          alert('রেফার কোড লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন।');
+          return;
+      }
+      copyTextToClipboard(code)
+          .then(() => {
+              const originalHTML = copyReferralCodeModalBtn.innerHTML;
+              copyReferralCodeModalBtn.innerHTML = '<i class="fa-solid fa-check"></i> কপি হয়েছে!';
+              copyReferralCodeModalBtn.style.background = 'var(--gradient-success)'; 
+              
+              setTimeout(() => {
+                  copyReferralCodeModalBtn.innerHTML = originalHTML;
+                  copyReferralCodeModalBtn.style.background = ''; // Reset style
+              }, 2000);
+          })
+          .catch(err => {
+              alert('কপি করতে ব্যর্থ হয়েছে। দয়া করে ম্যানুয়ালি কপি করুন।');
+              console.error('Copy failed:', err);
+          });
+  });
+
+  // --- WhatsApp Support Button Logic ---
+  whatsappSupportBtn.addEventListener('click', () => {
+      whatsappAdLoaderOverlay.classList.remove('hidden'); // Show WhatsApp ad loader
+      let timeLeft = 5; // 5-second countdown
+      whatsappAdLoaderTimer.textContent = timeLeft;
+
+      const whatsappLink = "https://api.whatsapp.com/send/?phone=01873882502";
+
+      const whatsappAdInterval = setInterval(() => {
+          timeLeft--;
+          whatsappAdLoaderTimer.textContent = timeLeft;
+          if (timeLeft <= 0) {
+              clearInterval(whatsappAdInterval);
+              whatsappAdLoaderOverlay.classList.add('hidden'); // Hide WhatsApp ad loader
+              window.open(whatsappLink, '_blank'); // Redirect to WhatsApp link in a new tab
+          }
+      }, 1000);
+  });
+
+
+  document.addEventListener('DOMContentLoaded', () => {
+  });
+  </script>
+  
+  <script type="module">
+    // ১. ফায়ারবেস মডিউলগুলো আনা হচ্ছে
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.0.0/firebase-app.js";
+    import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging.js";
+    import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/9.0.0/firebase-database.js";
+
+    // ২. আপনার প্রজেক্টের তথ্য
+    const firebaseConfig = {
+        apiKey: "AIzaSyARwuMKNRPwqvaq2HnM-cW52ZVoTrDOLIQ",
+        authDomain: "walletsystem-808df.firebaseapp.com",
+        projectId: "walletsystem-808df",
+        storageBucket: "walletsystem-808df.firebasestorage.app",
+        messagingSenderId: "674874233210",
+        appId: "1:674874233210:web:8588b19e748883182246c3",
+        databaseURL: "https://walletsystem-808df-default-rtdb.firebaseio.com"
+    };
+
+    // ৩. ফায়ারবেস চালু করা
+    const app = initializeApp(firebaseConfig);
+    const messaging = getMessaging(app);
+    const db = getDatabase(app);
+
+    // Function to save FCM token for a specific user
+    window.saveFCMTokenForUser = function(userId) {
+        if (!userId) return;
+        
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/firebase-messaging-sw.js')
+            .then(function(registration) {
+                const vapidKey = "BGucDKu-VlLpWI6PjWNLJ4xPvPPyggpxA0yd9ezKuBs5hC0V_U9BgAifNmEuwUciP_o3u7XgnJ6zMirz17zkKm4";
+
+                getToken(messaging, { 
+                    vapidKey: vapidKey,
+                    serviceWorkerRegistration: registration 
+                }).then((currentToken) => {
+                    if (currentToken) {
+                        set(ref(db, 'users_tokens/' + userId), {
+                            fcm_token: currentToken,
+                            time: new Date().toLocaleString(),
+                            userId: userId
+                        });
+                        
+                        console.log("FCM Token saved for user:", userId);
+                    }
+                }).catch((err) => {
+                    console.error("Error getting FCM token:", err);
+                });
+            }).catch(function(err) {
+                console.error("Service Worker registration failed:", err);
+            });
+        }
+    };
+
+    firebase.auth().onAuthStateChanged((user) => {
+        if (user) {
+            window.saveFCMTokenForUser(user.uid);
+        }
+    });
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+  </body>
+</html>

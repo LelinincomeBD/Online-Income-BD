@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<script src="https://quge5.com/88/tag.min.js" data-zone="206022" async data-cfasync="false"></script>
+    <meta name="monetag" content="907a32efbf6305d923f0d61618105f60"/>
+
+  <link rel="shortcut icon" href="Online Income.png" type="image/o-icon">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Earn Money - Online Income BD</title>
+  
+  <!-- Google Fonts: Space Grotesk & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <!-- <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script> --> <!-- Storage not explicitly used here -->
+
+  <style>
+    :root{
+      --primary: #28a745;       /* উজ্জ্বল সবুজ */
+      --primary-dark: #218838;  /* গাঢ় সবুজ */
+      --secondary: #007bff;     /* উজ্জ্বল নীল */
+      --secondary-dark: #0056b3;/* গাঢ় নীল */
+      --accent: #F59E0B;        /* সোনালী */
+      --danger: #dc3545;
+      --success: #28a745;
+      --warning: #F59E0B;
+      --text-light: #ffffff;
+      --text-dark: #212529; /* Changed to dark for better visibility on light backgrounds */
+      --text-muted: #6c757d;
+      --card-bg: #ffffff;
+      --body-bg: #f8f9fa;       /* লাইট গ্রে */
+      --shadow-color: rgba(0, 0, 0, 0.1);
+      
+      --gradient-primary: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      --gradient-secondary: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+      --gradient-success: linear-gradient(135deg, #28a745 0%, #218838 100%);
+      --gradient-warning: linear-gradient(135deg, var(--accent) 0%, #D97706 100%);
+      --gradient-danger: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+      
+      --dark-bg: #343a40;
+      --bell-color: #F59E0B;
+      --google-color: #DB4437;
+
+      --ripple-duration: 0.6s;
+      --ripple-color: rgba(255, 255, 255, 0.4);
+    }
+    
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--body-bg);
+      color: var(--text-dark);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes ripple {
+        from {
+            transform: scale(0);
+            opacity: 1;
+        }
+        to {
+            transform: scale(4);
+            opacity: 0;
+        }
+    }
+    
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background: var(--body-bg);
+      position: relative;
+      padding-bottom: 70px; /* Space for bottom nav */
+    }
+
+    /* Top Header for ad-view.html */
+    .app-header-ad-view {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 15px;
+      background: var(--card-bg);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      max-width: 420px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .app-header-ad-view .title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .app-header-ad-view .balance-display {
+      background: var(--gradient-primary);
+      color: var(--text-light);
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .app-header-ad-view .balance-display i {
+        font-size: 18px;
+    }
+
+    /* Task List Container */
+    .task-list-section {
+        margin-top: 70px; /* Space for sticky header */
+        padding: 15px;
+        /* animation: fadeInUp 0.7s ease-out; */ /* Removed to prevent re-animation on redirect */
+    }
+    .task-list-section h2 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 24px;
+        color: var(--primary-dark);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .task-list-section h2 i {
+        color: var(--secondary);
+        font-size: 28px;
+    }
+
+    .task-card {
+        background: var(--card-bg);
+        padding: 15px;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    .task-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    /* New: Green line for completed tasks */
+    .task-card.is-completed {
+        padding-left: 10px; /* Make space for the border */
+    }
+    .task-card.is-completed::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 5px;
+        background: var(--primary); /* Green color */
+        border-radius: 15px 0 0 15px;
+    }
+
+    .task-card .task-details {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-grow: 1;
+    }
+    .task-card .task-details .task-icon {
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 10px;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .task-card .task-details .task-icon i {
+        font-size: 24px;
+        color: var(--accent); /* Lightning bolt color */
+    }
+    .task-card .task-details .task-info {
+        flex-grow: 1;
+    }
+    .task-card .task-details .task-name {
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--text-dark);
+        margin: 0;
+    }
+    .task-card .task-details .task-reward {
+        font-size: 13px;
+        color: var(--primary); /* Green for reward */
+        font-weight: 600;
+        margin-top: 5px;
+    }
+    .task-card .task-button {
+        background: var(--gradient-secondary); /* Blue button */
+        color: var(--text-light);
+        border: none;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        flex-shrink: 0;
+        box-shadow: 0 4px 10px rgba(0, 123, 255, 0.2);
+        position: relative; /* For ripple effect */
+        overflow: hidden;
+    }
+    .task-card .task-button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 15px rgba(0, 123, 255, 0.3);
+    }
+    .task-card .task-button:disabled {
+        background: #ced4da; /* Light grey when disabled */
+        color: #6c757d;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+    }
+
+    /* Completion message */
+    .completion-message {
+      background-color: var(--gradient-success);
+      color: var(--text-light);
+      padding: 15px;
+      margin: 15px 0; /* Adjusted margin */
+      border-radius: 12px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(40, 167, 69, 0.2);
+      display: none; /* Hidden by default */
+    }
+    .completion-message.show {
+      display: block;
+    }
+
+    /* Cooldown message */
+    .cooldown-message {
+        background-color: var(--card-bg); /* Changed background to card-bg for visibility */
+        color: var(--text-dark); /* Changed text color to dark */
+        padding: 15px;
+        margin: 15px 0;
+        border-radius: 12px;
+        font-weight: 600;
+        text-align: center;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05); /* Lighter shadow */
+        border-left: 4px solid var(--warning); /* Still a warning border */
+        display: none; /* Hidden by default */
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    #cooldownTimerDisplay {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--accent); /* Keep accent color for timer number */
+    }
+    .cooldown-message.show {
+      display: flex;
+    }
+
+    /* Ripple Effect */
+    .ripple {
+        position: relative;
+        overflow: hidden;
+        transform: translate3d(0, 0, 0);
+    }
+    .ripple:after {
+        content: "";
+        display: block;
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        background-image: radial-gradient(circle, var(--ripple-color) 10%, transparent 10.01%);
+        background-repeat: no-repeat;
+        background-position: 50%;
+        transform: scale(10, 10);
+        opacity: 0;
+        transition: transform .5s, opacity 1s;
+    }
+    .ripple:active:after {
+        transform: scale(0, 0);
+        opacity: 0.2;
+        transition: 0s;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--card-bg);
+      box-shadow: 0 -5px 15px rgba(0,0,0,0.03);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      max-width: 420px;
+      margin: 0 auto;
+      width: 100%;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+    }
+
+    .bottom-nav .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      flex: 1;
+      padding: 5px 0;
+      transition: color 0.3s ease, transform 0.2s ease;
+    }
+
+    .bottom-nav .nav-item i {
+      font-size: 22px;
+      margin-bottom: 3px;
+      transition: color 0.3s ease;
+    }
+
+    .bottom-nav .nav-item.active {
+      color: var(--primary);
+    }
+    .bottom-nav .nav-item.active i {
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .bottom-nav .nav-item:hover {
+      color: var(--primary-dark);
+    }
+    .bottom-nav .nav-item:hover i {
+      color: var(--primary-dark);
+    }
+
+    /* Modern Success Toast */
+    .cream-strip {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      top: 20px;
+      height: 50px;
+      background: var(--gradient-success);
+      width: 300px;
+      max-width: 90%;
+      border-radius: 12px;
+      transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: var(--text-light);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      gap: 8px;
+      font-size: 16px;
+    }
+    
+    .cream-strip.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Loader */
+    .loader-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1001;
+        flex-direction: column;
+        color: white;
+        font-size: 18px;
+        font-weight: 600;
+        text-align: center;
+    }
+    .loader-overlay.hidden {
+        display: none;
+    }
+    .loader-spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid var(--primary);
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin-bottom: 15px;
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    .loader-timer {
+        font-size: 32px;
+        font-weight: 800;
+        margin-top: 10px;
+        color: var(--accent);
+    }
+    .loader-text {
+        font-size: 16px;
+        margin-top: 10px;
+    }
+  </style>
+<script src="https://pl28582791.effectivegatecpm.com/ac/31/65/ac31654727538d1110401bdd7d3f7d38.js">
+</script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header -->
+    <div class="app-header-ad-view">
+        <div class="title">Earn Money</div>
+        <div class="balance-display">
+            <i class="fa-solid fa-sack-dollar"></i> <span id="currentBalance">0.00</span>
+        </div>
+    </div>
+
+    <!-- Task List Section -->
+    <div class="task-list-section">
+        <h2><i class="fa-solid fa-list-check"></i> আজকের কাজের তালিকা</h2>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+        <div class="completion-message" id="allTasksCompletedMessage">
+            <i class="fa-solid fa-check-circle"></i> অভিনন্দন! আজকের সকল কাজ সম্পন্ন হয়েছে। আগামীকাল আবার চেষ্টা করুন।
+        </div>
+
+        <!-- Cooldown Message -->
+        <div class="cooldown-message" id="cooldownMessage">
+            <i class="fa-solid fa-hourglass-start"></i> পরবর্তী কাজের জন্য অপেক্ষা করুন: <span id="cooldownTimerDisplay">10</span> সেকেন্ড
+        </div>
+
+        <div id="taskListContainer">
+            <!-- Task cards will be generated here by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+        <a href="website.html" class="nav-item ripple">
+            <i class="fa-solid fa-house"></i>
+
+            <span>হোম</span>
+        </a>
+        <a href="ad-view.html" class="nav-item active ripple">
+            <i class="fa-solid fa-list-check"></i>
+            <span>কাজ</span>
+        </a>
+        <a href="withdraw.html" class="nav-item ripple">
+            <i class="fa-solid fa-wallet"></i>
+            <span>ওয়ালেট</span>
+        </a>
+        <a href="profile.html" class="nav-item ripple">
+            <i class="fa-solid fa-user"></i>
+            <span>প্রোফাইল</span>
+        </a>
+    </nav>
+
+    <!-- Success Toast -->
+    <div class="cream-strip" id="creamStrip">
+        <i class="fa-solid fa-circle-check"></i> আপনার ০.১ পয়েন্ট সফল!
+    </div>
+
+    <!-- Loader Overlay for Ad Viewing -->
+    <div class="loader-overlay hidden" id="adLoaderOverlay">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">বিজ্ঞাপন লোড হচ্ছে... অনুগ্রহ করে অপেক্ষা করুন</div>
+        <div class="loader-timer" id="adLoaderTimer">5</div>
+    </div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+  </div>
+
+  <script>
+  // Firebase configuration (replace with your actual project config)
+  const firebaseConfig = {
+        apiKey: "AIzaSyD2ijPBMVDCrUwBb1kECnkbxkM9RSU-t-4",
+  authDomain: "online-income-bd-63ff7.firebaseapp.com",
+  databaseURL: "https://online-income-bd-63ff7-default-rtdb.firebaseio.com",
+  projectId: "online-income-bd-63ff7",
+  storageBucket: "online-income-bd-63ff7.firebasestorage.app",
+  messagingSenderId: "557996225532",
+  appId: "1:557996225532:web:9a366dc12dc48ac51db879",
+  measurementId: "G-H45LT1MH4C"
+};
+  // Initialize Firebase
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.database();
+
+  // UI Elements
+  const currentBalanceEl = document.getElementById('currentBalance');
+  const taskListContainer = document.getElementById('taskListContainer');
+  const creamStrip = document.getElementById('creamStrip');
+  const allTasksCompletedMessage = document.getElementById('allTasksCompletedMessage');
+  const adLoaderOverlay = document.getElementById('adLoaderOverlay');
+  const adLoaderTimer = document.getElementById('adLoaderTimer');
+  const cooldownMessageEl = document.getElementById('cooldownMessage');
+  const cooldownTimerDisplayEl = document.getElementById('cooldownTimerDisplay');
+
+  let currentUserRef;
+  let targetTasks = 15; // Default target tasks
+  const COOLDOWN_SECONDS = 10; // Cooldown duration in seconds
+
+  // Utility function to get start of day
+  function getStartOfDay() {
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    return now.getTime();
+  }
+
+  // Show success toast
+  function showCream() {
+    creamStrip.classList.add('show');
+    setTimeout(() => creamStrip.classList.remove('show'), 2600);
+  }
+
+  // Function to create a task card
+  function createTaskCard(taskNum, isCompleted) {
+    const taskCard = document.createElement('div');
+    taskCard.className = `task-card ${isCompleted ? 'is-completed' : ''}`;
+    taskCard.innerHTML = `
+        <div class="task-details">
+            <div class="task-icon"><i class="fa-solid fa-bolt"></i></div>
+            <div class="task-info">
+                <p class="task-name">টাস্ক নম্বর ${taskNum}</p>
+                <p class="task-reward">Reward: ৳ 0.10</p>
+            </div>
+        </div>
+        <button class="task-button ripple" data-task-id="${taskNum}" ${isCompleted ? 'disabled' : ''}>
+            ${isCompleted ? 'সম্পূর্ণ' : 'শুরু করুন'}
+        </button>
+    `;
+    return taskCard;
+  }
+
+  // Render all task cards with sorting
+  function renderTaskCards(todayCount, maxTasks) {
+    taskListContainer.innerHTML = ''; // Clear existing tasks
+    let incompleteTasks = [];
+    let completedTasks = [];
+    let allTasksDone = true;
+
+    for (let i = 1; i <= maxTasks; i++) {
+      const isCompleted = i <= todayCount;
+      const taskCard = createTaskCard(i, isCompleted);
+      
+      if (isCompleted) {
+        completedTasks.push(taskCard);
+      } else {
+        incompleteTasks.push(taskCard);
+        allTasksDone = false; // If any task is incomplete, not all tasks are done
+      }
+    }
+
+    // Append incomplete tasks first, then completed tasks
+    incompleteTasks.forEach(card => taskListContainer.appendChild(card));
+    completedTasks.forEach(card => taskListContainer.appendChild(card));
+
+    // Attach event listeners after rendering all cards
+    incompleteTasks.forEach(card => {
+        const button = card.querySelector('.task-button');
+        if (button && !button.disabled) { // Ensure button exists and is not already disabled (e.g., by cooldown)
+            const taskId = button.dataset.taskId;
+            button.addEventListener('click', () => handleTaskCompletion(taskId));
+        }
+    });
+
+    if (allTasksDone) {
+      allTasksCompletedMessage.classList.add('show');
+    } else {
+      allTasksCompletedMessage.classList.remove('show');
+    }
+  }
+
+  let adTimerInterval;
+
+  function showAdLoader(duration) {
+      adLoaderOverlay.classList.remove('hidden');
+      let timeLeft = duration;
+      adLoaderTimer.textContent = timeLeft;
+
+      adTimerInterval = setInterval(() => {
+          timeLeft--;
+          adLoaderTimer.textContent = timeLeft;
+          if (timeLeft <= 0) {
+              clearInterval(adTimerInterval);
+              window.location.href = 'ad-view.html?task_completed=true';
+          }
+      }, 1000);
+  }
+  
+  function processTaskCompletion() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const taskCompleted = urlParams.get('task_completed');
+      
+      if (taskCompleted === 'true' && auth.currentUser && currentUserRef) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+          
+          currentUserRef.transaction(currentData => {
+              const data = currentData || { points: 0.0, todayCount: 0, lastReset: getStartOfDay(), lastTaskCompletionTimestamp: 0 };
+              
+              const startOfDay = getStartOfDay();
+              if (data.lastReset < startOfDay) {
+                  data.todayCount = 0;
+                  data.lastReset = startOfDay;
+              }
+
+              if ((data.todayCount || 0) < targetTasks) {
+                  data.points = (data.points || 0.0) + 0.1;
+                  data.todayCount = (data.todayCount || 0) + 1;
+                  data.lastTaskCompletionTimestamp = firebase.database.ServerValue.TIMESTAMP;
+              } else {
+                  return;
+              }
+              return data; 
+          }).then(result => {
+              if (result.committed) {
+                  showCream();
+              } else {
+                  console.log("Transaction aborted: Max tasks already completed or other issue.");
+              }
+          }).catch(error => {
+              console.error("Task Completion Transaction failed:", error);
+              alert("কাজ সম্পন্ন করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+          });
+      }
+  }
+
+  let currentCooldownInterval;
+
+  function showCooldownMessage(seconds) {
+      cooldownTimerDisplayEl.textContent = seconds;
+      cooldownMessageEl.classList.add('show');
+  }
+
+  function hideCooldownMessage() {
+      cooldownMessageEl.classList.remove('show');
+      if (currentCooldownInterval) {
+          clearInterval(currentCooldownInterval);
+      }
+  }
+
+  function startCooldownTimer(initialSeconds) {
+      let timeLeft = initialSeconds;
+      if (currentCooldownInterval) {
+          clearInterval(currentCooldownInterval);
+      }
+
+      // Disable all 'শুরু করুন' buttons initially when cooldown starts
+      document.querySelectorAll('.task-button').forEach(btn => {
+          if (btn.textContent === 'শুরু করুন') {
+              btn.disabled = true;
+          }
+      });
+
+      currentCooldownInterval = setInterval(() => {
+          timeLeft--;
+          cooldownTimerDisplayEl.textContent = timeLeft;
+          if (timeLeft <= 0) {
+              clearInterval(currentCooldownInterval);
+              hideCooldownMessage();
+              // Re-enable task buttons after cooldown, if not all tasks are done
+              currentUserRef.once('value').then(snap => {
+                  const data = snap.val() || { todayCount: 0 };
+                  if ((data.todayCount || 0) < targetTasks) {
+                      document.querySelectorAll('.task-button').forEach(btn => {
+                          if (btn.textContent === 'শুরু করুন' && !btn.classList.contains('is-completed')) {
+                              btn.disabled = false;
+                          }
+                      });
+                  }
+              });
+          }
+      }, 1000);
+  }
+
+  function handleTaskCompletion(taskNum) {
+    if (!auth.currentUser || !currentUserRef) {
+        alert('কাজ শুরু করতে অনুগ্রহ করে লগইন করুন।');
+        return;
+    }
+    
+    currentUserRef.once('value').then(snap => {
+        const data = snap.val() || { todayCount: 0, lastTaskCompletionTimestamp: 0 };
+        const lastCompletionTimestamp = data.lastTaskCompletionTimestamp || 0;
+        const currentTime = Date.now();
+        const timeSinceLastCompletion = currentTime - lastCompletionTimestamp;
+        const remainingCooldownMs = (COOLDOWN_SECONDS * 1000) - timeSinceLastCompletion;
+
+        if ((data.todayCount || 0) >= targetTasks) {
+             alert("আপনি আজকের জন্য নির্ধারিত সকল কাজ সম্পন্ন করেছেন!");
+             return;
+        }
+
+        if (remainingCooldownMs > 0) {
+            alert(`পরবর্তী কাজের জন্য অনুগ্রহ করে ${Math.ceil(remainingCooldownMs / 1000)} সেকেন্ড অপেক্ষা করুন।`);
+            return;
+        }
+
+        document.querySelectorAll('.task-button').forEach(btn => btn.disabled = true);
+        showAdLoader(5);
+    });
+  }
+
+  function updateUIWithUserData(data) {
+      currentBalanceEl.textContent = (data.points || 0.0).toFixed(2);
+      renderTaskCards(data.todayCount || 0, targetTasks);
+
+      const lastCompletionTimestamp = data.lastTaskCompletionTimestamp || 0;
+      const currentTime = Date.now();
+      const timeSinceLastCompletion = currentTime - lastCompletionTimestamp;
+      const remainingCooldownMs = (COOLDOWN_SECONDS * 1000) - timeSinceLastCompletion;
+      const remainingCooldownSeconds = Math.ceil(remainingCooldownMs / 1000);
+
+      if ((data.todayCount || 0) < targetTasks && remainingCooldownSeconds > 0) {
+          document.querySelectorAll('.task-button').forEach(btn => {
+              if (btn.textContent === 'শুরু করুন') {
+                  btn.disabled = true;
+              }
+          });
+          showCooldownMessage(remainingCooldownSeconds);
+          startCooldownTimer(remainingCooldownSeconds);
+      } else if ((data.todayCount || 0) < targetTasks) {
+          hideCooldownMessage();
+          document.querySelectorAll('.task-button').forEach(btn => {
+              if (btn.textContent === 'শুরু করুন' && !btn.classList.contains('is-completed')) {
+                  btn.disabled = false;
+              }
+          });
+      } else {
+          hideCooldownMessage();
+          document.querySelectorAll('.task-button').forEach(btn => btn.disabled = true);
+          allTasksCompletedMessage.classList.add('show');
+      }
+  }
+
+
+  // Auth state listener
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      currentUserRef = db.ref('users/' + user.uid);
+
+      processTaskCompletion(); 
+
+      db.ref('settings/daily_task_goal').once('value').then(snap => {
+        const goal = snap.val();
+        if (typeof goal === 'number' && goal > 0) {
+          targetTasks = goal;
+        } else {
+          targetTasks = 15; // Fallback to default
+        }
+        
+        currentUserRef.on('value', snap => {
+          const data = snap.val() || {points: 0.0, todayCount: 0, lastReset: 0, lastTaskCompletionTimestamp: 0};
+          const startOfDay = getStartOfDay();
+
+          if (data.lastReset < startOfDay) {
+            currentUserRef.update({ todayCount: 0, lastReset: startOfDay, lastTaskCompletionTimestamp: 0 })
+              .then(() => {
+                data.todayCount = 0;
+                data.lastTaskCompletionTimestamp = 0;
+                updateUIWithUserData(data);
+              })
+              .catch(error => console.error("Error resetting daily count:", error));
+          } else {
+            updateUIWithUserData(data);
+          }
+        });
+
+      }).catch(error => {
+        console.error("Error fetching daily_task_goal:", error);
+        currentUserRef.on('value', snap => {
+          const data = snap.val() || {points: 0.0, todayCount: 0, lastReset: 0, lastTaskCompletionTimestamp: 0};
+          const startOfDay = getStartOfDay();
+
+          if (data.lastReset < startOfDay) {
+            currentUserRef.update({ todayCount: 0, lastReset: startOfDay, lastTaskCompletionTimestamp: 0 })
+              .then(() => {
+                data.todayCount = 0; 
+                data.lastTaskCompletionTimestamp = 0;
+                updateUIWithUserData(data);
+              })
+              .catch(error => console.error("Error resetting daily count:", error));
+          } else {
+            updateUIWithUserData(data);
+          }
+        });
+      });
+
+    } else {
+      window.location.href = 'index.html';
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.ripple').forEach(button => {
+      button.addEventListener('click', function(e) {
+        let x = e.clientX - e.target.getBoundingClientRect().left;
+        let y = e.clientY - e.target.getBoundingClientRect().top;
+        
+        let rippleSpan = document.createElement('span');
+        rippleSpan.style.left = x + 'px';
+        rippleSpan.style.top = y + 'px';
+        this.appendChild(rippleSpan);
+        
+        rippleSpan.addEventListener('animationend', function() {
+            this.remove();
+        });
+      });
+    });
+  });
+  </script>
+ <script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+</body>
+</html>

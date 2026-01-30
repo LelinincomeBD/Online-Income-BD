@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    <title>Digital Clock - Online Income BD</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <style>
+        /* --- CSS Variables & Theme --- */
+        :root {
+            --primary: #4F46E5;
+            --bg-body: #F3F4F6;
+            --text-main: #1F2937;
+            --text-light: #6B7280;
+            --card-bg: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f0f2f5;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+            padding: 0; /* পরিবর্তন: body থেকে প্যাডিং সরিয়ে দেওয়া হয়েছে */
+            color: var(--text-main);
+        }
+
+        /* --- Main App Container --- */
+        .app-wrapper {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card-bg);
+            border-radius: 0; /* পরিবর্তন: কোনো গোলাকার কোণা থাকবে না */
+            box-shadow: none; /* পরিবর্তন: কোনো শ্যাডো থাকবে না */
+            padding: 30px; /* ভেতরের কন্টেন্টের জন্য প্যাডিং থাকবে */
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.3s ease;
+            flex-grow: 1; /* ছোট স্ক্রিনে উল্লম্বভাবে পুরো উচ্চতা নেবে */
+        }
+
+        /* --- Decorative Background Blob --- */
+        .app-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            border-radius: 50%;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        /* --- Clock Section --- */
+        .clock-card {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.8), rgba(255,255,255,0.4));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.6);
+            border-radius: 24px;
+            padding: 25px;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .time-display {
+            font-family: 'Space Grotesk', monospace;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1;
+            margin-bottom: 5px;
+            background: linear-gradient(to right, #111827, #4b5563);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* নতুন স্টাইল: AM/PM এর জন্য */
+        .time-display .ampm {
+            font-size: 0.5em; /* ঘন্টা:মিনিটের সাপেক্ষে ছোট */
+            vertical-align: super; /* উপরে স্থাপন */
+            font-weight: 500;
+            margin-left: 5px;
+            background: linear-gradient(to right, #4b5563, #6B7280); /* হালকা গ্রেডিয়েন্ট */
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .date-display {
+            font-size: 16px;
+            color: var(--text-light);
+            font-weight: 500;
+            margin-top: 5px;
+        }
+
+        /* --- Message Section --- */
+        .message-section {
+            margin-bottom: 35px;
+            position: relative;
+            z-index: 1;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .status-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .dots-anim {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* --- Social Grid --- */
+        .social-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+            z-index: 1;
+        }
+
+        .social-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px 10px;
+            border-radius: 20px;
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+
+        .social-btn i {
+            font-size: 24px;
+            margin-bottom: 8px;
+            z-index: 2;
+        }
+
+        .social-btn span {
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        /* Button Gradients */
+        .btn-fb { background: linear-gradient(135deg, #1877F2, #0056b3); }
+        .btn-tt { background: linear-gradient(135deg, #000000, #25F4EE); }
+        .btn-yt { background: linear-gradient(135deg, #FF0000, #cc0000); }
+        .btn-wa { background: linear-gradient(135deg, #25D366, #128C7E); }
+        .btn-tg { background: linear-gradient(135deg, #0088cc, #005f8f); }
+
+        .social-btn:active { transform: scale(0.96); }
+
+        /* --- Loading Portal (Modal) --- */
+        .portal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: none; /* Hidden by default */
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .portal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .portal-card {
+            background: white;
+            width: 85%;
+            max-width: 320px;
+            border-radius: 24px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .portal-overlay.active .portal-card {
+            transform: scale(1);
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid var(--primary);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .portal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .portal-text {
+            font-size: 15px;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .timer-circle {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--primary);
+            font-family: 'Space Grotesk', monospace;
+            background: #EEF2FF;
+            width: 80px;
+            height: 80px;
+            line-height: 80px;
+            border-radius: 50%;
+            margin: 0 auto;
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .app-wrapper {
+                height: 100vh;
+                border-radius: 0;
+                padding: 20px; /* মোবাইল ভিউতে ভেতরের কন্টেন্টের জন্য প্যাডিং */
+                justify-content: flex-start;
+                padding-top: 40px;
+            }
+            .time-display { font-size: 42px; }
+            .app-wrapper::before { display: none; } /* পরিবর্তন: ছোট স্ক্রিনে ব্লব লুকিয়ে রাখা */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper" id="appContainer">
+        <!-- Clock Card -->
+        <div class="clock-card">
+            <div class="time-display" id="timeDisplay">00:00</div>
+            <div class="date-display" id="dateDisplay">Loading...</div>
+        </div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+        <!-- Message -->
+        <div class="message-section">
+            <div class="status-text">আরো আপডেট আসছে...</div>
+            <div class="dots-anim">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+
+        <!-- Social Buttons -->
+        <div class="social-grid">
+            <!-- Data attributes will hold the links from Firebase -->
+            <div class="social-btn btn-fb" data-type="facebook" onclick="openLink(this)">
+                <i class="fa-brands fa-facebook-f"></i>
+                <span>Facebook</span>
+            </div>
+            
+            <div class="social-btn btn-tt" data-type="tiktok" onclick="openLink(this)">
+                <i class="fa-brands fa-tiktok"></i>
+                <span>TikTok</span>
+            </div>
+            
+            <div class="social-btn btn-yt" data-type="youtube" onclick="openLink(this)">
+                <i class="fa-brands fa-youtube"></i>
+                <span>YouTube</span>
+            </div>
+            
+            <div class="social-btn btn-wa" data-type="whatsapp" onclick="openLink(this)">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span>WhatsApp</span>
+            </div>
+            
+            <div class="social-btn btn-tg" data-type="telegram" onclick="openLink(this)">
+                <i class="fa-brands fa-telegram"></i>
+                <span>Telegram</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- THE PORTAL MODAL -->
+    <div class="portal-overlay" id="redirectPortal">
+        <div class="portal-card">
+            <div class="spinner"></div>
+            <h3 class="portal-title">লিংক প্রসেস হচ্ছে</h3>
+            <p class="portal-text">অনুগ্রহ করে অপেক্ষা করুন...</p>
+            <div class="timer-circle" id="countdownTimer">5</div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
+    <script>
+        // --- Configuration ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyD2ijPBMVDCrUwBb1kECnkbxkM9RSU-t-4",
+            authDomain: "online-income-bd-63ff7.firebaseapp.com",
+            databaseURL: "https://online-income-bd-63ff7-default-rtdb.firebaseio.com",
+            projectId: "online-income-bd-63ff7",
+            storageBucket: "online-income-bd-63ff7.firebasestorage.app",
+            messagingSenderId: "557996225532",
+            appId: "1:557996225532:web:9a366dc12dc48ac51db879",
+            measurementId: "G-H45LT1MH4C"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // --- Clock Logic ---
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12; 
+            
+            document.getElementById('timeDisplay').innerHTML = `${hours}:${minutes} <span class="ampm">${ampm}</span>`;
+            
+            const days = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+            const months = ['জানুয়ারি', 'ফেব্রুয়ারি', 'র্মার্চ', 'এপ্রিল', 'মে', 'জুন', 
+                          'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+            
+            const dateStr = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+            document.getElementById('dateDisplay').textContent = dateStr;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // --- Firebase Links ---
+        function loadLinks() {
+            database.ref('socialLinks').on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    // Update data attributes for each button based on type
+                    document.querySelectorAll('.social-btn').forEach(btn => {
+                        const type = btn.getAttribute('data-type');
+                        if (data[type]) {
+                            btn.setAttribute('data-url', data[type]);
+                        } else {
+                            // Fallback if no link in DB
+                            btn.setAttribute('data-url', '#');
+                        }
+                    });
+                }
+            });
+        }
+
+        // --- Redirect Logic with Timer ---
+        let countdownInterval; // Declare globally so we can clear it if needed
+
+        function openLink(element) {
+            // Get URL from the button's data attribute (populated by Firebase)
+            const targetUrl = element.getAttribute('data-url');
+            
+            if (!targetUrl || targetUrl === '#') {
+                alert('দুঃখিত, লিংকটি পাওয়া যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।');
+                return;
+            }
+
+            // Show Portal
+            const portal = document.getElementById('redirectPortal');
+            const timerEl = document.getElementById('countdownTimer');
+            
+            portal.classList.add('active');
+            
+            let timeLeft = 5;
+            timerEl.textContent = timeLeft;
+            
+            countdownInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    window.location.href = targetUrl;
+                }
+            }, 1000);
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLinks();
+        });
+
+    </script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+</body>
+</html>

@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <link rel="shortcut icon" href="Online Income.png" type="image/o-icon">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>উত্তোলন হিস্টরি - Online Income BD</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+  <style>
+    /* --- CSS Variables & Theme --- */
+    :root {
+      --primary-color: #059669; /* Emerald 600 */
+      --primary-light: #10B981; /* Emerald 500 */
+      --primary-fade: #D1FAE5;
+      --secondary-color: #F59E0B; /* Amber 500 */
+      --accent-color: #3B82F6; /* Blue 500 */
+      --danger-color: #EF4444; /* Red 500 */
+      --text-main: #111827;
+      --text-secondary: #6B7280;
+      --text-light: #9CA3AF;
+      
+      --bg-body: #F3F4F6;
+      --bg-card: #FFFFFF;
+      
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+    }
+
+    /* --- Global Reset --- */
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, .amount {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* --- Main Container (Mobile App Wrapper) --- */
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg-body);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* --- Header Section --- */
+    .app-header {
+      background: var(--bg-card);
+      padding: 20px 20px 10px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .back-btn {
+      background: var(--bg-body);
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .back-btn:active {
+      transform: scale(0.95);
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary-color);
+      margin: 0;
+    }
+
+    /* --- Summary Card --- */
+    .summary-card {
+      margin: 15px 20px;
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+      border-radius: var(--radius-lg);
+      padding: 25px;
+      color: white;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Decorative Circle for Summary */
+    .summary-card::after {
+      content: '';
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 150px;
+      height: 150px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50%;
+    }
+
+    .summary-info h3 {
+      margin: 0 0 5px 0;
+      font-size: 14px;
+      opacity: 0.9;
+      font-weight: 500;
+    }
+
+    .summary-info .count {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .summary-icon {
+      font-size: 40px;
+      opacity: 0.2;
+      background: white;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    /* --- List Section --- */
+    .history-section {
+      padding: 0 20px 100px 20px; /* Bottom padding for safe area */
+      flex: 1;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* --- Modern Transaction Card --- */
+    .transaction-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(0,0,0,0.03);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .transaction-card:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    /* Left accent border */
+    .card-accent {
+      position: absolute;
+      left: 0;
+      top: 16px;
+      bottom: 16px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+    }
+    .status-pending .card-accent { background: var(--secondary-color); }
+    .status-approved .card-accent { background: var(--primary-color); }
+    .status-rejected .card-accent { background: var(--danger-color); }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .method-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Logo container */
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--bg-body);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: var(--text-secondary);
+      overflow: hidden;
+    }
+    
+    .brand-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    /* Method colors */
+    .method-bkash .brand-logo { color: #E2136E; background: #FDF2F8; }
+    .method-nagad .brand-logo { color: #F6921E; background: #FFFBEB; }
+    .method-recharge .brand-logo { color: var(--accent-color); background: #EFF6FF; }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text-main);
+      text-transform: capitalize;
+    }
+
+    .transaction-amount {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: right;
+    }
+    .transaction-amount span {
+        font-size: 12px;
+        color: var(--text-light);
+        font-weight: 500;
+    }
+
+    .card-body {
+      padding-left: 54px; /* Align with text, not logo */
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .detail-label { color: var(--text-secondary); }
+    .detail-value { color: var(--text-main); font-weight: 500; }
+    .detail-value.id-text { 
+        font-family: monospace; 
+        color: var(--text-light); 
+        font-size: 12px; 
+    }
+
+    .card-footer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #F3F4F6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .date-badge {
+      font-size: 12px;
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Status Badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-pending .status-badge {
+      background: #FFFBEB;
+      color: #B45309;
+    }
+    .status-approved .status-badge {
+      background: var(--primary-fade);
+      color: #065F46;
+    }
+    .status-rejected .status-badge {
+      background: #FEF2F2;
+      color: #991B1B;
+    }
+
+    /* Rejection Reason */
+    .rejection-note {
+        margin-top: 10px;
+        background: #FEF2F2;
+        color: #991B1B;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        line-height: 1.4;
+    }
+
+    /* --- Empty State --- */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-secondary);
+    }
+    .empty-state i {
+      font-size: 50px;
+      color: #D1D5DB;
+      margin-bottom: 15px;
+      display: block;
+    }
+    .empty-state p {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    /* --- Shimmer Loading Effect --- */
+    .shimmer {
+      background: #F6F7F8;
+      background-image: linear-gradient(to right, #F6F7F8 0%, #EDEFF1 20%, #F6F7F8 40%, #F6F7F8 100%);
+      background-repeat: no-repeat;
+      background-size: 800px 100%; 
+      animation-duration: 1.5s;
+      animation-fill-mode: forwards; 
+      animation-iteration-count: infinite;
+      animation-name: shimmerAnim;
+      animation-timing-function: linear;
+      border-radius: 4px;
+    }
+
+    @keyframes shimmerAnim {
+      0% { background-position: -468px 0; }
+      100% { background-position: 468px 0; }
+    }
+
+    .skeleton-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 15px;
+    }
+    .skeleton-img { width: 42px; height: 42px; flex-shrink: 0; border-radius: 10px; }
+    .skeleton-content { flex: 1; }
+    .skeleton-line { height: 16px; margin-bottom: 8px; width: 80%; }
+    .skeleton-line.short { width: 40%; }
+    .skeleton-footer { margin-top: 15px; height: 12px; width: 30%; }
+
+    /* --- Ad Banner --- */
+    .ad-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      padding: 10px 20px;
+      background: #fff;
+      border-top: 1px solid #eee;
+      border-bottom: 1px solid #eee;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Top Ad Banner -->
+    <div class="ad-container">
+      <script type="text/javascript"> atOptions = { 	'key' : 'a31f6440a4a178b774c075b06db0cbc5', 	'format' : 'iframe', 	'height' : 50, 	'width' : 320, 	'params' : {} }; </script> 
+      <script type="text/javascript" src="https://www.highperformanceformat.com/a31f6440a4a178b774c075b06db0cbc5/invoke.js" ></script>
+    </div>
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <button class="back-btn" onclick="window.history.back()">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <h1 class="page-title">উত্তোলন হিস্টরি</h1>
+        <div style="width: 40px;"></div> <!-- Spacer for balance -->
+      </div>
+    </header>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+    <!-- Summary Card -->
+    <div class="summary-card">
+      <div class="summary-info">
+        <h3>মোট রিকোয়েস্ট</h3>
+        <div class="count" id="totalWithdrawals">0</div>
+      </div>
+      <div class="summary-icon">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+      </div>
+    </div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+    <!-- History List -->
+    <div class="history-section">
+      <div class="section-title">
+        <span>সাম্প্রতিক লেনদেন</span>
+      </div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+      <div id="withdrawalList">
+        <!-- Loading Shimmer (Initially Visible) -->
+        <div id="loadingSkeleton">
+          <div class="skeleton-card">
+            <div class="skeleton-img shimmer"></div>
+            <div class="skeleton-content">
+              <div class="skeleton-line shimmer"></div>
+              <div class="skeleton-line short shimmer"></div>
+              <div class="skeleton-footer shimmer"></div>
+            </div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skeleton-img shimmer"></div>
+            <div class="skeleton-content">
+              <div class="skeleton-line shimmer"></div>
+              <div class="skeleton-line short shimmer"></div>
+              <div class="skeleton-footer shimmer"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State (Initially Hidden) -->
+        <div class="empty-state" id="emptyHistory" style="display: none;">
+          <i class="fa-solid fa-receipt"></i>
+          <p>এখনো কোনো উত্তোলনের তথ্য নেই</p>
+        </div>
+      </div>
+    </div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+<div style="display: flex; justify-content: center; width: 100%; margin: 10px 0;">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '56d64c2f6fa55b296d586660a21072f0',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+    <!-- Bottom Ad Banner -->
+    <div class="ad-container">
+      <script async="async" data-cfasync="false" src="https://pl28226820.effectivegatecpm.com/5b23cb5726a82760ffa0b79a03ce5698/invoke.js"></script>
+      <div id="container-5b23cb5726a82760ffa0b79a03ce5698" style="max-width: 300px; margin: 0 auto; min-height: 250px;"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyD2ijPBMVDCrUwBb1kECnkbxkM9RSU-t-4",
+      authDomain: "online-income-bd-63ff7.firebaseapp.com",
+      databaseURL: "https://online-income-bd-63ff7-default-rtdb.firebaseio.com",
+      projectId: "online-income-bd-63ff7",
+      storageBucket: "online-income-bd-63ff7.firebasestorage.app",
+      messagingSenderId: "557996225532",
+      appId: "1:557996225532:web:9a366dc12dc48ac51db879",
+      measurementId: "G-H45LT1MH4C"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    // Elements
+    const totalWithdrawalsEl = document.getElementById('totalWithdrawals');
+    const withdrawalListEl = document.getElementById('withdrawalList');
+    const loadingSkeletonEl = document.getElementById('loadingSkeleton');
+    const emptyHistoryEl = document.getElementById('emptyHistory');
+
+    // Helper: Format Date in Bangla
+    function formatTimestamp(timestamp) {
+        const date = new Date(timestamp);
+        return date.toLocaleDateString('bn-BD', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+        }) + ', ' + date.toLocaleTimeString('bn-BD', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+
+    // Helper: Get Logo & Color Class
+    function getMethodDetails(method, operator) {
+        let iconHtml = '';
+        let methodClass = '';
+        let altText = '';
+
+        // Default generic icon
+        iconHtml = '<i class="fa-solid fa-money-bill-transfer"></i>';
+        
+        switch (method) {
+            case 'bkash':
+                iconHtml = '<i class="fa-solid fa-b"></i>'; // Using B as fallback, or load img if exists
+                if (checkImage('bkash_logo.png')) {
+                    iconHtml = `<img src="bkash_logo.png" alt="bKash">`;
+                }
+                methodClass = 'method-bkash';
+                altText = 'বিকাশ';
+                break;
+            case 'nagad':
+                iconHtml = '<i class="fa-solid fa-n"></i>';
+                if (checkImage('nagad_logo.png')) {
+                    iconHtml = `<img src="nagad_logo.png" alt="Nagad">`;
+                }
+                methodClass = 'method-nagad';
+                altText = 'নগদ';
+                break;
+            case 'recharge':
+                methodClass = 'method-recharge';
+                altText = 'মোবাইল রিচার্জ';
+                
+                if (operator === 'GP') {
+                    iconHtml = '<i class="fa-solid fa-tower-broadcast"></i>';
+                    if(checkImage('gp_logo.png')) iconHtml = `<img src="gp_logo.png" alt="GP">`;
+                } else if (operator === 'Robi') {
+                    iconHtml = '<i class="fa-solid fa-signal"></i>';
+                    if(checkImage('robi_logo.png')) iconHtml = `<img src="robi_logo.png" alt="Robi">`;
+                } else if (operator === 'Airtel') {
+                    iconHtml = '<i class="fa-solid fa-tower-cell"></i>';
+                    if(checkImage('airtel_logo.png')) iconHtml = `<img src="airtel_logo.png" alt="Airtel">`;
+                }
+                break;
+            default:
+                iconHtml = '<i class="fa-solid fa-wallet"></i>';
+                break;
+        }
+        return { iconHtml, methodClass, altText };
+    }
+
+    // Helper: Check if image exists (Simple check to decide showing img or icon)
+    // Since we can't sync check in JS easily without CORS, we will rely on the image structure 
+    // but provide a clean fallback in the HTML construction if image breaks.
+    function checkImage(src) {
+        return true; // Assuming images exist, CSS onerror handles fallback
+    }
+
+    // Auth State
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        fetchWithdrawalHistory(user.uid);
+      } else {
+        window.location.href = 'website.html';
+      }
+    });
+
+    // Fetch Data
+    function fetchWithdrawalHistory(userId) {
+      db.ref('withdrawals').orderByChild('userId').equalTo(userId).on('value', snapshot => {
+        const withdrawals = [];
+        snapshot.forEach(childSnapshot => {
+          withdrawals.push({ id: childSnapshot.key, ...childSnapshot.val() });
+        });
+
+        // Sort: Newest first
+        withdrawals.sort((a, b) => b.timestamp - a.timestamp);
+
+        // Hide loading
+        loadingSkeletonEl.style.display = 'none';
+        renderWithdrawalHistory(withdrawals);
+      });
+    }
+
+    // Render Data
+    function renderWithdrawalHistory(withdrawals) {
+      // Clear list except loader/empty (which we manually manage)
+      // Remove any existing cards
+      const existingCards = withdrawalListEl.querySelectorAll('.transaction-card');
+      existingCards.forEach(card => card.remove());
+
+      totalWithdrawalsEl.textContent = withdrawals.length;
+
+      if (withdrawals.length === 0) {
+        emptyHistoryEl.style.display = 'block';
+        return;
+      } else {
+        emptyHistoryEl.style.display = 'none';
+      }
+
+      withdrawals.forEach(withdrawal => {
+        const statusClass = `status-${withdrawal.status.toLowerCase()}`; // pending, approved, rejected
+        const { iconHtml, methodClass, altText } = getMethodDetails(withdrawal.method, withdrawal.operator);
+        
+        const card = document.createElement('div');
+        card.className = `transaction-card ${statusClass} ${methodClass}`;
+
+        const statusLabels = {
+            'pending': '<i class="fa-solid fa-hourglass-half"></i> পেন্ডিং',
+            'approved': '<i class="fa-solid fa-circle-check"></i> এপ্রুভড',
+            'rejected': '<i class="fa-solid fa-circle-xmark"></i> রিজেক্টেড'
+        };
+
+        card.innerHTML = `
+          <div class="card-accent"></div>
+          <div class="card-header">
+            <div class="method-brand">
+              <div class="brand-logo">
+                ${iconHtml}
+              </div>
+              <div>
+                <div class="brand-name">${altText}</div>
+                <div style="font-size: 12px; color: var(--text-light);">${withdrawal.operator || ''}</div>
+              </div>
+            </div>
+            <div class="transaction-amount">
+              ${withdrawal.amount.toFixed(1)} <span>পয়েন্ট</span>
+            </div>
+          </div>
+          
+          <div class="card-body">
+            <div class="detail-row">
+              <span class="detail-label">নাম:</span>
+              <span class="detail-value">${withdrawal.contactName || 'N/A'}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">নম্বর:</span>
+              <span class="detail-value">${withdrawal.contactNumber || 'N/A'}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">ট্রানজেকশন আইডি:</span>
+              <span class="detail-value id-text">#${withdrawal.id.substring(0, 8)}</span>
+            </div>
+            
+            ${withdrawal.status === 'rejected' && withdrawal.rejectionReason ? `
+                <div class="rejection-note">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>কারণ: ${withdrawal.rejectionReason}</span>
+                </div>
+            ` : ''}
+          </div>
+
+          <div class="card-footer">
+            <div class="date-badge">
+              <i class="fa-regular fa-calendar"></i> ${formatTimestamp(withdrawal.timestamp)}
+            </div>
+            <div class="status-badge">
+              ${statusLabels[withdrawal.status] || withdrawal.status}
+            </div>
+          </div>
+        `;
+        
+        withdrawalListEl.appendChild(card);
+      });
+    }
+  </script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+</body>
+</html>
